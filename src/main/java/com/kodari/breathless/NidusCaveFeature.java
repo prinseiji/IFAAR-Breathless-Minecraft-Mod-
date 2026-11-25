@@ -30,7 +30,7 @@ import java.util.Set;
 public class NidusCaveFeature extends Feature<NoneFeatureConfiguration> {
    /** Size of a region in chunks, and the chance a region has a Nidus cave at all. */
    static final int REGION_CHUNKS = 12;
-   static final double REGION_CHANCE = 0.4;
+   static final double REGION_CHANCE = 0.6;
    /** Half the width along the wall, how far it goes into the rock, and how tall the dome is. */
    static final int HALF_WIDTH = 21;
    static final int DEPTH = 15;

@@ -69,7 +69,6 @@ public class Breathless implements ModInitializer {
       });
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> entries.accept(ModItems.ELI_SWORD));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(ModItems.ROTTING_HEART));
-      CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> entries.accept(ModItems.STAGNATED_HEAD));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
          entries.accept(ModItems.AMETHYST_DUST);
          entries.accept(ModItems.CHARCOAL_DUST);

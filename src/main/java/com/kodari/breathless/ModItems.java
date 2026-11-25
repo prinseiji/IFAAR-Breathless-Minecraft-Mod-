@@ -45,6 +45,7 @@ public final class ModItems {
    public static Item CARRION_EGG;
    public static Item ANATHEMA_EGG;
    public static Item ODIUM_EGG;
+   public static Item IRE_EGG;
    public static Item ROTTING_HEART;
    public static Item ELI_SWORD;
    public static Item AMETHYST_DUST;
@@ -135,11 +136,13 @@ public final class ModItems {
       CARRION_EGG = registerEgg("carrion_spawn_egg", ModEntities.CARRION);
       ANATHEMA_EGG = registerEgg("anathema_spawn_egg", ModEntities.ANATHEMA);
       ODIUM_EGG = registerEgg("odium_spawn_egg", ModEntities.ODIUM);
+      IRE_EGG = registerEgg("ire_spawn_egg", ModEntities.IRE);
       net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS).register(entries -> {
          entries.accept(STAGNATED_EGG);
          entries.accept(CARRION_EGG);
          entries.accept(ANATHEMA_EGG);
          entries.accept(ODIUM_EGG);
+         entries.accept(IRE_EGG);
       });
       ResourceKey<Item> heartKey = key("rotting_heart");
       ROTTING_HEART = Registry.register(BuiltInRegistries.ITEM, heartKey, new Item(new Item.Properties().setId(heartKey).stacksTo(16).fireResistant()

@@ -448,13 +448,22 @@ public class Odium extends Monster implements StruggleHolder {
          if (this.lungeDir != null) {
             this.setDeltaMovement(this.lungeDir.x * 0.95, 0.22, this.lungeDir.z * 0.95);
          }
+      } else if (t > LUNGE_AT && t < DECIDE_AT) {
+         // Caught as soon as it reaches you, not only at the very end (it used to run straight through someone standing still).
+         if (this.canCatch()) {
+            this.freeze();
+            this.setState(SUCCESS);
+         }
       } else if (t >= DECIDE_AT) {
          this.freeze();
-         boolean caught = valid(this.quarry) && !HELD.contains(this.quarry.getUUID())
-            && Math.hypot(this.quarry.getX() - this.getX(), this.quarry.getZ() - this.getZ()) <= GRAB_RANGE
-            && Math.abs(this.quarry.getY() - this.getY()) <= 1.8;
-         this.setState(caught ? SUCCESS : FAIL);
+         this.setState(this.canCatch() ? SUCCESS : FAIL);
       }
+   }
+
+   private boolean canCatch() {
+      return valid(this.quarry) && !HELD.contains(this.quarry.getUUID())
+         && Math.hypot(this.quarry.getX() - this.getX(), this.quarry.getZ() - this.getZ()) <= GRAB_RANGE
+         && Math.abs(this.quarry.getY() - this.getY()) <= 1.8;
    }
 
    private void tickSuccess() {
@@ -507,6 +516,10 @@ public class Odium extends Monster implements StruggleHolder {
 
    private void release() {
       if (this.held != null) {
+         if (this.level() instanceof ServerLevel level) {
+            // Pearled away, or let go some other way: the held sound ends with it.
+            this.stopSounds(level, "odium_trapped", "odium_trap_success");
+         }
          HELD.remove(this.held.getUUID());
          this.held.removeEffect(MobEffects.SLOWNESS);
          this.held = null;

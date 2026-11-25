@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -28,11 +29,15 @@ public final class GasClouds {
    /** How far the sculk spreads, and the chance a surface block in the shell turns (falls off with distance). */
    static final int SPREAD_RADIUS = 10;
    static final double SPREAD_PER_TICK = 0.8;
-   /** The gas: radius, lifetime in ticks (a burnt Carrion only leaves a thin one), and filter life taken from a player inside every 10 ticks (the two filters take turns). */
+   /** The gas: radius, lifetime in ticks (a burnt Carrion only leaves a thin one), and filter life taken from a player inside EVERY tick (the two filters take turns every 10 ticks), so it ticks down smoothly instead of in chunks. */
    static final double CLOUD_RADIUS = 7.0;
    static final int CLOUD_TICKS = 600;
    static final int BURNT_TICKS = 100;
-   static final int CLOUD_DRAIN = 80;
+   /** A Carrion that is burning when it bursts is smaller all round: the cloud and the sculk spread are this fraction of their size. */
+   static final double BURNT_SIZE = 0.45;
+   /** The cloud is flatter than a sphere, and its outline is lumpy. */
+   static final double FLATTEN = 0.7;
+   static final int CLOUD_DRAIN = 8;
    /** Lifetime a fire burns off every 10 ticks (a burning thing inside) or every 20 ticks (a fire block inside). */
    static final int FIRE_BURNS_THINGS = 120;
    static final int FIRE_BURNS_BLOCKS = 200;
@@ -43,6 +48,11 @@ public final class GasClouds {
       final double baseRadius;
       int life;
       final int maxLife;
+      /** Phases that make this cloud's outline lumpy, and a pause between fire sounds. */
+      final double p1 = Math.random() * 6.28;
+      final double p2 = Math.random() * 6.28;
+      final double p3 = Math.random() * 6.28;
+      int fireCooldown;
 
       Cloud(ServerLevel level, Vec3 centre, double radius, int life) {
          this.level = level;
@@ -57,19 +67,21 @@ public final class GasClouds {
       final ServerLevel level;
       final BlockPos centre;
       double radius = 0.0;
+      final double maxRadius;
 
-      Spread(ServerLevel level, BlockPos centre) {
+      Spread(ServerLevel level, BlockPos centre, double maxRadius) {
          this.level = level;
          this.centre = centre;
+         this.maxRadius = maxRadius;
       }
    }
 
    /** The look of the gas: dark and lighter blue dust spread through the whole volume, and a shell of bright dots marking exactly where it ends. */
    private static final DustParticleOptions DARK = new DustParticleOptions(0x0A2347, 3.0F);
    private static final DustParticleOptions MID = new DustParticleOptions(0x1F5FB0, 2.2F);
-   private static final DustParticleOptions EDGE = new DustParticleOptions(0x7FD6FF, 1.6F);
+   private static final DustParticleOptions EDGE = new DustParticleOptions(0x5DA9D6, 1.1F);
    /** Dots in the edge shell. */
-   private static final int SHELL_POINTS = 56;
+   private static final int SHELL_POINTS = 28;
    /** The little puff a fake Odium makes: a small short cloud with no sculk spread. */
    static final double PUFF_RADIUS = 3.5;
    static final int PUFF_TICKS = 120;
@@ -111,8 +123,8 @@ public final class GasClouds {
 
    /** A Carrion burst at this spot. burnt means it was on fire: the gas is mostly burnt off already. */
    public static void start(ServerLevel level, Vec3 centre, boolean burnt) {
-      SPREADS.add(new Spread(level, BlockPos.containing(centre)));
-      CLOUDS.add(new Cloud(level, centre, CLOUD_RADIUS, burnt ? BURNT_TICKS : CLOUD_TICKS));
+      SPREADS.add(new Spread(level, BlockPos.containing(centre), burnt ? SPREAD_RADIUS * BURNT_SIZE : SPREAD_RADIUS));
+      CLOUDS.add(new Cloud(level, centre, burnt ? CLOUD_RADIUS * BURNT_SIZE : CLOUD_RADIUS, burnt ? BURNT_TICKS : CLOUD_TICKS));
       level.sendParticles(ParticleTypes.SCULK_SOUL, centre.x, centre.y, centre.z, 40, 1.0, 1.0, 1.0, 0.15);
       level.sendParticles(DARK, centre.x, centre.y, centre.z, 80, 2.5, 1.5, 2.5, 0.0);
       level.sendParticles(MID, centre.x, centre.y, centre.z, 50, 2.5, 1.5, 2.5, 0.0);
@@ -123,7 +135,7 @@ public final class GasClouds {
    private static void tick(MinecraftServer server) {
       // Work on copies: spreading and burning never change the lists mid-loop, but this keeps it safe.
       for (Spread spread : new ArrayList<>(SPREADS)) {
-         if (spread.radius > SPREAD_RADIUS) {
+         if (spread.radius > spread.maxRadius) {
             SPREADS.remove(spread);
             continue;
          }
@@ -153,7 +165,7 @@ public final class GasClouds {
                   continue;
                }
                BlockPos pos = spread.centre.offset(dx, dy, dz);
-               if (!level.hasChunkAt(pos) || level.getRandom().nextDouble() > 0.95 - 0.5 * (dist / SPREAD_RADIUS)) {
+               if (!level.hasChunkAt(pos) || level.getRandom().nextDouble() > 0.95 - 0.5 * (dist / spread.maxRadius)) {
                   continue;
                }
                BlockState st = level.getBlockState(pos);
@@ -164,7 +176,7 @@ public final class GasClouds {
             }
          }
       }
-      if (spread.radius < SPREAD_RADIUS) {
+      if (spread.radius < spread.maxRadius) {
          level.sendParticles(ParticleTypes.SCULK_SOUL, spread.centre.getX() + 0.5, spread.centre.getY() + 0.5, spread.centre.getZ() + 0.5, 3, spread.radius * 0.5, spread.radius * 0.4, spread.radius * 0.5, 0.02);
       }
    }
@@ -175,48 +187,89 @@ public final class GasClouds {
          || level.getBlockState(pos.south()).isAir() || level.getBlockState(pos.east()).isAir() || level.getBlockState(pos.west()).isAir();
    }
 
+   /** How far the outline of this cloud reaches in a direction (a unit vector), as a fraction of its radius: lumpy, between 0.55 and 1. */
+   private static double shape(Cloud cloud, double ux, double uy, double uz) {
+      double n = 0.78 + 0.12 * Math.sin(ux * 3.3 + cloud.p1) + 0.12 * Math.sin(uz * 2.9 + cloud.p2) + 0.08 * Math.sin((ux + uz) * 4.1 + uy * 2.0 + cloud.p3);
+      return Math.max(0.55, Math.min(1.0, n));
+   }
+
+   /** Whether a spot is inside the cloud: flattened vertically, with the lumpy outline. */
+   private static boolean inside(Cloud cloud, Vec3 c, double radius, double x, double y, double z) {
+      double dx = x - c.x;
+      double dy = (y - c.y) / FLATTEN;
+      double dz = z - c.z;
+      double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dist < 0.001) {
+         return true;
+      }
+      return dist <= radius * shape(cloud, dx / dist, dy / dist, dz / dist);
+   }
+
    private static void tickCloud(Cloud cloud) {
       ServerLevel level = cloud.level;
       // The cloud thins out over its last fifth.
       double fade = Math.min(1.0, cloud.life / (cloud.maxLife * 0.2));
       double radius = cloud.baseRadius * (0.6 + 0.4 * fade);
       Vec3 c = cloud.centre;
+      if (cloud.fireCooldown > 0) {
+         cloud.fireCooldown--;
+      }
       if (cloud.life % 2 == 0) {
-         // The body: dust spread evenly through the whole volume (never outside it).
-         int n = (int)(16 * fade) + 3;
+         // The body: dust spread through the volume of the lumpy, flattened shape (never outside it).
+         int n = (int)(12 * fade) + 2;
          for (int i = 0; i < n; i++) {
-            Vec3 p = randomInSphere(level, c, radius * 0.92);
-            level.sendParticles(i % 3 == 0 ? MID : DARK, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+            for (int tries = 0; tries < 6; tries++) {
+               double x = level.getRandom().nextDouble() * 2.0 - 1.0;
+               double y = level.getRandom().nextDouble() * 2.0 - 1.0;
+               double z = level.getRandom().nextDouble() * 2.0 - 1.0;
+               double len = Math.sqrt(x * x + y * y + z * z);
+               if (len > 1.0 || len < 0.001 || len > 0.95 * shape(cloud, x / len, y / len, z / len)) {
+                  continue;
+               }
+               level.sendParticles(i % 3 == 0 ? MID : DARK, c.x + x * radius, c.y + y * radius * FLATTEN, c.z + z * radius, 1, 0.0, 0.0, 0.0, 0.0);
+               break;
+            }
          }
-         // The edge: bright dots over the whole sphere, turning slowly, right where the gas stops.
+      }
+      if (cloud.life % 4 == 0) {
+         // The edge: a faint, sparse shell of dots turning slowly, on the same lumpy outline the filter wear uses.
          double spin = cloud.life * 0.05;
          for (int k = 0; k < SHELL_POINTS; k++) {
             double yy = 1.0 - 2.0 * (k + 0.5) / SHELL_POINTS;
             double rr = Math.sqrt(1.0 - yy * yy);
             double a = k * 2.399963 + spin;
-            level.sendParticles(EDGE, c.x + Math.cos(a) * rr * radius, c.y + yy * radius, c.z + Math.sin(a) * rr * radius, 1, 0.0, 0.0, 0.0, 0.0);
+            double ux = Math.cos(a) * rr;
+            double uz = Math.sin(a) * rr;
+            double reach = radius * shape(cloud, ux, yy, uz);
+            level.sendParticles(EDGE, c.x + ux * reach, c.y + yy * reach * FLATTEN, c.z + uz * reach, 1, 0.0, 0.0, 0.0, 0.0);
          }
       }
       if (cloud.life % 10 == 0) {
-         level.sendParticles(ModParticles.SPORE_EYE, c.x, c.y, c.z, 2, radius * 0.6, radius * 0.4, radius * 0.6, 0.01);
+         level.sendParticles(ModParticles.SPORE_EYE, c.x, c.y, c.z, 2, radius * 0.5, radius * 0.3, radius * 0.5, 0.01);
       }
-      // Filters: every player inside, on the same 10 tick beat the normal wear uses so the two filters still take turns.
+      // Filters: every player inside loses a little every tick (the two filters still take turns every 10 ticks).
       for (ServerPlayer player : level.players()) {
-         if (player.isCreative() || player.isSpectator() || !player.isAlive() || player.tickCount % Tuning.DRAIN_INTERVAL_TICKS != 0) {
+         if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
             continue;
          }
-         if (player.distanceToSqr(c) <= radius * radius) {
+         if (inside(cloud, c, radius, player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ())) {
             Masks.drainFilter(player, CLOUD_DRAIN);
          }
       }
-      // Fire: burning things inside burn the gas off quickly, so do fire blocks and lava.
+      // Fire: burning things inside burn the gas off quickly, so do fire blocks and lava. A burning arrow lying still on the ground no longer counts (it was burning the gas off over and over).
       AABB box = new AABB(c.x - radius, c.y - radius, c.z - radius, c.x + radius, c.y + radius, c.z + radius);
       if (cloud.life % 10 == 0) {
          for (Entity e : level.getEntities((Entity)null, box, Entity::isOnFire)) {
-            if (e.distanceToSqr(c) <= radius * radius) {
+            if (!(e instanceof LivingEntity) && e.getDeltaMovement().lengthSqr() < 0.0004) {
+               continue;
+            }
+            if (inside(cloud, c, radius, e.getX(), e.getY(), e.getZ())) {
                cloud.life -= FIRE_BURNS_THINGS;
                level.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + 0.5, e.getZ(), 12, 0.6, 0.5, 0.6, 0.03);
-               level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 1.0F);
+               if (cloud.fireCooldown <= 0) {
+                  level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.6F, 1.0F);
+                  cloud.fireCooldown = 40;
+               }
                break;
             }
          }
@@ -226,7 +279,7 @@ public final class GasClouds {
          int r = (int)Math.ceil(radius);
          for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
             BlockState st = level.getBlockState(pos);
-            if ((st.is(BlockTags.FIRE) || st.is(Blocks.LAVA)) && pos.distToCenterSqr(c) <= radius * radius) {
+            if ((st.is(BlockTags.FIRE) || st.is(Blocks.LAVA)) && inside(cloud, c, radius, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
                cloud.life -= FIRE_BURNS_BLOCKS;
                level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.5, 0.5, 0.5, 0.03);
                break;

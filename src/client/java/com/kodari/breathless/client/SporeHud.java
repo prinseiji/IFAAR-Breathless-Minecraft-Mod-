@@ -130,6 +130,12 @@ public final class SporeHud {
          }
       }
 
+      // Steady: the screen edges darken as exposure climbs (smooth, no flicker), so you can see it building.
+      if (exposure > 8.0F) {
+         float e = Math.min(1.0F, exposure / 100.0F);
+         drawVignette(g, w, h, 0x02070B, 0.85F * e * e + 0.10F * e, 0.55F);
+      }
+
       // Mask visor, first person only (like the pumpkin). Cracks sit at the edges.
       ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
       if (Masks.isMask(head) && mc.options.getCameraType().isFirstPerson()) {
@@ -428,7 +434,9 @@ public final class SporeHud {
       float p = Math.max(0.0F, Math.min(1.0F, holder.getStruggle()));
       // A slow pulsing shadow around the screen while it has hold of you. Only darkens (never a bright flash), about one pulse every 2 s, and it eases off as you break free.
       float pulse = 0.5F + 0.5F * (float)Math.sin(ClientState.clock * Math.PI / 20.0);
-      drawVignette(g, w, h, 0x02060A, (0.30F + 0.30F * pulse) * (1.0F - 0.6F * p), 0.45F);
+      // (Stronger than before, and with a faint dark wash over the middle too, because the mask edge was hiding it.)
+      g.fill(0, 0, w, h, argb((int)(34.0F * pulse * (1.0F - 0.5F * p)), 0x02060A));
+      drawVignette(g, w, h, 0x02060A, (0.50F + 0.40F * pulse) * (1.0F - 0.5F * p), 0.6F);
       // The spacebar icon, 1.5 times its size (54 px).
       g.blit(RenderPipelines.GUI_TEXTURED, Struggle.pressed() ? SPACE_IN : SPACE_OUT, w / 2 - 27, y - 60, 0.0F, 0.0F, 54, 54, 36, 36, 36, 36, 0xFFFFFFFF);
       g.fill(x - 1, y - 1, x + barW + 1, y + barH + 1, 0xFF000000);

@@ -201,7 +201,6 @@ public final class Hazard {
             rt.drainStep = total / (seconds * 20.0F);
             rt.drainTimeout = Math.round(seconds * 20.0F) + 600;
             if (exposure > 0.0F) {
-               player.sendOverlayMessage(Component.literal("The spores begin to loosen their grip."));
                Achievements.award(player, "cooling_down");
             }
          }
@@ -271,7 +270,6 @@ public final class Hazard {
             exposure = Math.max(0.0F, exposure - rt.antidotePurge);
             rt.antidoteTicks = 0;
             Masks.playAt(player, ModSounds.SIGH_RELIEF, Tuning.SIGH_VOLUME, 1.0F);
-            player.sendOverlayMessage(Component.literal("The spores loosen their grip."));
          } else {
             if (!rt.wasCritical) {
                Masks.playAt(player, ModSounds.TENDRILS, 1.0F, 1.0F);
@@ -472,7 +470,6 @@ public final class Hazard {
       if (maskOk) {
          if (exposure > 0.0F) {
             Masks.playAt(player, ModSounds.SIGH_RELIEF, Tuning.SIGH_VOLUME, 1.0F);
-            player.sendOverlayMessage(Component.literal("The spores loosen their grip."));
          }
          rt.antidoteTicks = 0;
          return Math.max(0.0F, exposure - purge);

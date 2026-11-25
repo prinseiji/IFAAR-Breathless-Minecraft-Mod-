@@ -58,14 +58,14 @@ public class Ire extends Monster implements StruggleHolder {
    static final int GRAB_AT = 4;
    static final double GRAB_RANGE = 3.4;
    /** Pulling: blocks per tick (slower the further the bar is filled), the bar per jump tap, the drain per tick, and how far you can get before it lets go. */
-   static final double PULL_SPEED = 0.09;
-   static final float PRESS = 0.13F;
-   static final float DRAIN = 0.008F;
+   static final double PULL_SPEED = 0.045;
+   static final float PRESS = 0.15F;
+   static final float DRAIN = 0.004F;
    static final double PULL_BREAK_RANGE = 8.0;
    /** Pulled in to this close, you are trapped. */
    static final double TRAP_DISTANCE = 1.4;
-   /** Trapped: exposure added every tick (100 in about 5.5 s) and the damage to the Ire that breaks you free. */
-   static final float EXPOSURE_PER_TICK = 0.9F;
+   /** Trapped: exposure added every tick (100 in about 20 s) and the damage to the Ire that breaks you free. */
+   static final float EXPOSURE_PER_TICK = 0.25F;
    static final float ESCAPE_DAMAGE = 12.0F;
    /** Reaching: how close a player must be for it to act, ticks between actions, and how long with nobody around before it settles back to idle. */
    static final double REACH_RANGE = 4.0;
@@ -228,6 +228,14 @@ public class Ire extends Monster implements StruggleHolder {
       this.yHeadRot = yaw;
    }
 
+   /** Turns straight to the target with no smoothing from the old angle. */
+   private void snapFace(ServerPlayer target) {
+      this.face(target);
+      this.yRotO = this.getYRot();
+      this.yBodyRotO = this.yBodyRot;
+      this.yHeadRotO = this.yHeadRot;
+   }
+
    private double horizontal(ServerPlayer p) {
       return Math.hypot(p.getX() - this.getX(), p.getZ() - this.getZ());
    }
@@ -275,6 +283,8 @@ public class Ire extends Monster implements StruggleHolder {
          boolean quiet = p.isShiftKeyDown() || Silence.silenced(p);
          if (this.distanceToSqr(p) <= (quiet ? QUIET_TRIGGER_RANGE : TRIGGER_RANGE) * (quiet ? QUIET_TRIGGER_RANGE : TRIGGER_RANGE)) {
             this.quarry = p;
+            // Turn to face them at once (no sweeping round), so it springs toward them even if they came up beside it.
+            this.snapFace(p);
             this.setState(AMBUSH);
             return;
          }
@@ -331,7 +341,7 @@ public class Ire extends Monster implements StruggleHolder {
       if (this.tickCount % 4 == 0) {
          this.held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, 3, false, false));
       }
-      this.held.setDeltaMovement(dx * speed * 3.0, this.held.onGround() ? 0.0 : this.held.getDeltaMovement().y, dz * speed * 3.0);
+      this.held.setDeltaMovement(dx * speed, this.held.onGround() ? 0.0 : this.held.getDeltaMovement().y, dz * speed);
       this.held.hurtMarked = true;
    }
 
@@ -339,6 +349,13 @@ public class Ire extends Monster implements StruggleHolder {
    private void tickTrapped(ServerLevel level) {
       if (!Odium.valid(this.held)) {
          this.release();
+         this.setState(REACH);
+         return;
+      }
+      // Pearled (or otherwise taken) away: it lets go and the sequence ends.
+      if (this.held.distanceTo(this) > 3.5) {
+         this.release();
+         this.cooldown = ACTION_COOLDOWN + 20;
          this.setState(REACH);
          return;
       }
@@ -438,6 +455,8 @@ public class Ire extends Monster implements StruggleHolder {
    private void swing(float damage) {
       if (this.quarry != null && Odium.valid(this.quarry) && this.horizontal(this.quarry) <= ATTACK_RANGE && Math.abs(this.quarry.getY() - this.getY()) <= 2.0
          && this.level() instanceof ServerLevel level) {
+         // Both swings of the double attack must land, so the short invulnerability from the first one is cleared.
+         this.quarry.invulnerableTime = 0;
          this.quarry.hurtServer(level, level.damageSources().mobAttack(this), damage);
       }
    }
@@ -467,6 +486,7 @@ public class Ire extends Monster implements StruggleHolder {
             }
          } else if (state == IDLE && this.horizontal(player) <= 8.0) {
             this.quarry = player;
+            this.snapFace(player);
             this.setState(AMBUSH);
          }
       }

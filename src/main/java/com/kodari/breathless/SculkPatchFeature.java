@@ -24,7 +24,7 @@ public class SculkPatchFeature extends Feature<NoneFeatureConfiguration> {
       SPLOTCH(4, -58, -2),
       CARRION_PATCH(3, -58, -4),
       DEEP_CARRION(8, -56, -12),
-      ODIUM_DEEP(6, -56, -12);
+      ODIUM_DEEP(10, -56, -12);
 
       final int tries;
       final int minY;
