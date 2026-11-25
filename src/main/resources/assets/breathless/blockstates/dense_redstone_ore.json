@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "breathless:block/dense_redstone_ore"
+    },
+    "lit=true": {
+      "model": "breathless:block/dense_redstone_ore_on"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "breathless:dense_iron_ore",
+    "breathless:dense_copper_ore",
+    "breathless:dense_lapis_ore"
+  ]
+}

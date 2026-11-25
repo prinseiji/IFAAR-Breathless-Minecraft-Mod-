@@ -188,5 +188,13 @@
   "item.breathless.odium_spawn_egg": "Odium Spawn Egg",
   "item.breathless.ire_spawn_egg": "Ire Spawn Egg",
   "entity.breathless.ire": "Ire",
-  "entity.breathless.ire_husk": "Ire"
+  "entity.breathless.ire_husk": "Ire",
+  "block.breathless.dense_coal_ore": "Dense Coal Ore",
+  "block.breathless.dense_iron_ore": "Dense Iron Ore",
+  "block.breathless.dense_copper_ore": "Dense Copper Ore",
+  "block.breathless.dense_gold_ore": "Dense Gold Ore",
+  "block.breathless.dense_lapis_ore": "Dense Lapis Ore",
+  "block.breathless.dense_redstone_ore": "Dense Redstone Ore",
+  "block.breathless.dense_diamond_ore": "Dense Diamond Ore",
+  "block.breathless.dense_emerald_ore": "Dense Emerald Ore"
 }

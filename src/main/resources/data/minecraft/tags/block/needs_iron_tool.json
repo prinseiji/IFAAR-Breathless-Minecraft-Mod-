@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "breathless:dense_gold_ore",
+    "breathless:dense_redstone_ore",
+    "breathless:dense_diamond_ore",
+    "breathless:dense_emerald_ore"
+  ]
+}

@@ -22,6 +22,15 @@ public final class ModWorldgen {
    }
 
    public static void register() {
+      DenseOres.register();
+      String[] veinNames = {"dense_coal", "dense_iron", "dense_gold", "dense_copper", "dense_lapis", "dense_diamond", "dense_diamond_small", "dense_redstone"};
+      DenseVeinFeature.Kind[] veinKinds = {DenseVeinFeature.Kind.COAL, DenseVeinFeature.Kind.IRON, DenseVeinFeature.Kind.GOLD, DenseVeinFeature.Kind.COPPER, DenseVeinFeature.Kind.LAPIS,
+         DenseVeinFeature.Kind.DIAMOND, DenseVeinFeature.Kind.DIAMOND_SMALL, DenseVeinFeature.Kind.REDSTONE};
+      for (int i = 0; i < veinNames.length; i++) {
+         Registry.register(BuiltInRegistries.FEATURE, Breathless.id(veinNames[i]), new DenseVeinFeature(veinKinds[i]));
+         // The dense ore veins go in every overworld biome, in the ore step (they only ever replace deepslate and tuff).
+         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed(veinNames[i]));
+      }
       Registry.register(BuiltInRegistries.FEATURE, Breathless.id("nidus_pocket"), new NidusPocketFeature());
       Registry.register(BuiltInRegistries.FEATURE, Breathless.id("nidus_cave"), new NidusCaveFeature(false));
       Registry.register(BuiltInRegistries.FEATURE, Breathless.id("nidus_cave_here"), new NidusCaveFeature(true));
