@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.RedStoneOreBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -29,10 +30,13 @@ public final class DenseOres {
    public static Block REDSTONE;
    public static Block DIAMOND;
    public static Block EMERALD;
+   /** The deepslate that wraps the veins, and the transitional deepslate between that and plain deepslate. Both keep the axis of the deepslate they replace. */
+   public static Block BITUMINOUS;
+   public static Block WEATHERED;
 
    /** How hard and how blast resistant they are (a deepslate ore is 4.5 and 3.0). */
-   static final float HARDNESS = 6.0F;
-   static final float RESISTANCE = 6.0F;
+   static final float HARDNESS = 9.0F;
+   static final float RESISTANCE = 9.0F;
 
    private DenseOres() {
    }
@@ -59,6 +63,8 @@ public final class DenseOres {
       EMERALD = register("dense_emerald_ore", k -> new DropExperienceBlock(UniformInt.of(3, 7), props(k)));
       // Redstone lights up like the vanilla one (the lit state uses the glowing texture and gives off light 9).
       REDSTONE = register("dense_redstone_ore", k -> new RedStoneOreBlock(props(k).lightLevel(state -> state.getValue(RedStoneOreBlock.LIT) ? 9 : 0)));
+      BITUMINOUS = register("bituminous_deepslate", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(k).mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.DEEPSLATE)));
+      WEATHERED = register("weathered_deepslate", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().setId(k).mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.DEEPSLATE)));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries -> {
          entries.accept(COAL);
          entries.accept(IRON);
@@ -68,6 +74,8 @@ public final class DenseOres {
          entries.accept(REDSTONE);
          entries.accept(DIAMOND);
          entries.accept(EMERALD);
+         entries.accept(BITUMINOUS);
+         entries.accept(WEATHERED);
       });
    }
 }

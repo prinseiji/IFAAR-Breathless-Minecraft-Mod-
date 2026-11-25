@@ -8,6 +8,8 @@
     "breathless:dense_lapis_ore",
     "breathless:dense_redstone_ore",
     "breathless:dense_diamond_ore",
-    "breathless:dense_emerald_ore"
+    "breathless:dense_emerald_ore",
+    "breathless:bituminous_deepslate",
+    "breathless:weathered_deepslate"
   ]
 }

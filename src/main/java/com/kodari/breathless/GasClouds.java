@@ -37,7 +37,7 @@ public final class GasClouds {
    static final double BURNT_SIZE = 0.45;
    /** The cloud is flatter than a sphere, and its outline is lumpy. */
    static final double FLATTEN = 0.7;
-   static final int CLOUD_DRAIN = 8;
+   static final int CLOUD_DRAIN = 4;
    /** Lifetime a fire burns off every 10 ticks (a burning thing inside) or every 20 ticks (a fire block inside). */
    static final int FIRE_BURNS_THINGS = 120;
    static final int FIRE_BURNS_BLOCKS = 200;

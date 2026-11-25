@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
@@ -58,7 +59,7 @@ public class Ire extends Monster implements StruggleHolder {
    static final int GRAB_AT = 4;
    static final double GRAB_RANGE = 3.4;
    /** Pulling: blocks per tick (slower the further the bar is filled), the bar per jump tap, the drain per tick, and how far you can get before it lets go. */
-   static final double PULL_SPEED = 0.045;
+   static final double PULL_SPEED = 0.065;
    static final float PRESS = 0.15F;
    static final float DRAIN = 0.004F;
    static final double PULL_BREAK_RANGE = 8.0;
@@ -506,6 +507,18 @@ public class Ire extends Monster implements StruggleHolder {
    public void remove(Entity.RemovalReason reason) {
       this.release();
       super.remove(reason);
+   }
+
+   /** It never moves, so its body would normally only turn once its head had turned a long way. This keeps the body always facing the same way as the head, so it really turns to face you. */
+   @Override
+   protected BodyRotationControl createBodyControl() {
+      return new BodyRotationControl(this) {
+         @Override
+         public void clientTick() {
+            Ire.this.yBodyRot = Ire.this.getYRot();
+            Ire.this.yHeadRot = Ire.this.getYRot();
+         }
+      };
    }
 
    @Override

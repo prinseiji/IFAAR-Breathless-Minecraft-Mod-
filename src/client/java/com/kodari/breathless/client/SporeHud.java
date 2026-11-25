@@ -133,7 +133,7 @@ public final class SporeHud {
       // Steady: the screen edges darken as exposure climbs (smooth, no flicker), so you can see it building.
       if (exposure > 8.0F) {
          float e = Math.min(1.0F, exposure / 100.0F);
-         drawVignette(g, w, h, 0x02070B, 0.85F * e * e + 0.10F * e, 0.55F);
+         drawVignette(g, w, h, 0x02070B, Math.min(1.0F, 1.25F * (float)Math.pow(e, 0.8F)), 0.55F);
       }
 
       // Mask visor, first person only (like the pumpkin). Cracks sit at the edges.

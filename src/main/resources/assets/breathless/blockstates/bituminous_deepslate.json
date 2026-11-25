@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "breathless:block/bituminous_deepslate"
+    },
+    "axis=z": {
+      "model": "breathless:block/bituminous_deepslate_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "breathless:block/bituminous_deepslate_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

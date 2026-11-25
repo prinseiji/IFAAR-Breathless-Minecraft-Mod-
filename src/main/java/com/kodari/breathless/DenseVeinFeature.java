@@ -1,22 +1,26 @@
 package com.kodari.breathless;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * The veins of dense ores, one shape per kind. They only ever replace deepslate and tuff (never air, water, lava or anything built), and only inside the chunk being generated and its neighbours.
- * COAL: patches in layers (coal, a gap of deepslate, more coal). IRON and GOLD: small lumpy blobs mixed with tuff (gold also with calcite), no raw blocks.
- * COPPER and LAPIS: branching veins. DIAMOND and DIAMOND_SMALL: a pipe wide at the top and tapering to a point, mostly tuff with a few dense ores in it.
- * REDSTONE: clusters of deepslate pillars standing on cave floors, with bands of dense redstone ore, the neighbours varying in height and number.
+ * The veins of bituminous ores, one shape per kind. They only ever replace deepslate and tuff (never air, water, lava or anything built), and only inside the chunk being generated and its neighbours.
+ * COAL: patches in layers (coal, a gap, more coal). IRON and GOLD: small lumpy blobs mixed with tuff (gold also with calcite), no raw blocks.
+ * COPPER and LAPIS: a trunk with side branches that turn down and fork. DIAMOND and DIAMOND_SMALL: a solid cone, wide at the top and tapering to a point, tuff with a few ores in it.
+ * REDSTONE: clusters of deepslate pillars standing on cave floors (each column finds its own ground), with bands of redstone ore.
+ * Every vein is then wrapped in bituminous deepslate (2 blocks thick, replacing deepslate only), and a ring of weathered deepslate where that meets the plain deepslate.
  */
 public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
    public enum Kind {
@@ -31,15 +35,18 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
    }
 
    // Numbers to tune.
-   /** Share of a diamond pipe that is dense diamond ore (the rest is mostly tuff). Keep this small: every one drops two diamonds. */
-   static final double DIAMOND_DENSITY = 0.08;
-   static final double DIAMOND_SMALL_DENSITY = 0.10;
-   static final double DIAMOND_TUFF = 0.50;
+   /** Share of a diamond cone that is diamond ore (the rest is tuff). Keep this small: every one drops two diamonds. */
+   static final double DIAMOND_DENSITY = 0.05;
+   static final double DIAMOND_SMALL_DENSITY = 0.07;
    /** Most blocks a branching vein may place. */
-   static final int COPPER_BLOCKS = 90;
-   static final int LAPIS_BLOCKS = 50;
-   /** Redstone pillars: tries per chunk to find a cave floor, and the neighbour pillars around the main one. */
+   static final int COPPER_BLOCKS = 80;
+   static final int LAPIS_BLOCKS = 45;
+   /** Redstone pillars: tries per chunk to find a cave floor. */
    static final int REDSTONE_TRIES = 8;
+   /** The wrap: layers of bituminous deepslate around a vein, the chance each reachable block turns, and the chance for the weathered ring. */
+   static final int HALO_LAYERS = 2;
+   static final float HALO_CHANCE = 0.85F;
+   static final float WEATHERED_CHANCE = 0.7F;
 
    private final Kind kind;
 
@@ -53,16 +60,21 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
       WorldGenLevel level = context.level();
       RandomSource random = context.random();
       BlockPos origin = context.origin();
-      return switch (this.kind) {
-         case COAL -> this.coal(level, origin, random);
-         case IRON -> this.blob(level, origin, random, DenseOres.IRON.defaultBlockState(), 0.30, 0.0);
-         case GOLD -> this.blob(level, origin, random, DenseOres.GOLD.defaultBlockState(), 0.25, 0.15);
-         case COPPER -> this.branching(level, origin, random, DenseOres.COPPER.defaultBlockState(), COPPER_BLOCKS);
-         case LAPIS -> this.branching(level, origin, random, DenseOres.LAPIS.defaultBlockState(), LAPIS_BLOCKS);
-         case DIAMOND -> this.pipe(level, origin, random, 4.0, 30, DIAMOND_DENSITY);
-         case DIAMOND_SMALL -> this.pipe(level, origin, random, 2.2, 11, DIAMOND_SMALL_DENSITY);
-         case REDSTONE -> this.redstone(level, origin, random);
+      Set<BlockPos> core = new HashSet<>();
+      boolean placed = switch (this.kind) {
+         case COAL -> this.coal(core, level, origin, random);
+         case IRON -> this.blob(core, level, origin, random, DenseOres.IRON.defaultBlockState(), 0.30, 0.0);
+         case GOLD -> this.blob(core, level, origin, random, DenseOres.GOLD.defaultBlockState(), 0.25, 0.15);
+         case COPPER -> this.tree(core, level, origin, random, DenseOres.COPPER.defaultBlockState(), COPPER_BLOCKS, 15 + random.nextInt(6));
+         case LAPIS -> this.tree(core, level, origin, random, DenseOres.LAPIS.defaultBlockState(), LAPIS_BLOCKS, 10 + random.nextInt(4));
+         case DIAMOND -> this.cone(core, level, origin, random, 4.5, 26, DIAMOND_DENSITY);
+         case DIAMOND_SMALL -> this.cone(core, level, origin, random, 2.5, 10, DIAMOND_SMALL_DENSITY);
+         case REDSTONE -> this.redstone(core, level, origin, random);
       };
+      if (placed) {
+         halo(core, level, origin, random);
+      }
+      return placed;
    }
 
    /** Deepslate and tuff are the only things a vein may replace. */
@@ -74,18 +86,66 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
       return Math.abs((x >> 4) - (origin.getX() >> 4)) <= 1 && Math.abs((z >> 4) - (origin.getZ() >> 4)) <= 1;
    }
 
-   /** Sets the block only if the spot holds deepslate or tuff and is inside the allowed chunks. Returns whether it did. */
-   private static boolean put(WorldGenLevel level, BlockPos origin, BlockPos pos, BlockState state) {
+   /** Sets the block only if the spot holds deepslate or tuff and is inside the allowed chunks, and remembers it as part of the vein. */
+   private static boolean put(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, BlockPos pos, BlockState state) {
       if (pos.getY() < -62 || !inRegion(origin, pos.getX(), pos.getZ()) || !replaceable(level.getBlockState(pos))) {
          return false;
       }
       level.setBlock(pos, state, 2);
+      core.add(pos.immutable());
       return true;
+   }
+
+   // ---------------------------------------------------------------- the wrap
+
+   /** Bituminous deepslate around the vein (deepslate only), then a thinner ring of weathered deepslate around that. Keeps the axis of the deepslate it replaces. */
+   private static void halo(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random) {
+      Set<BlockPos> bituminous = new HashSet<>();
+      Set<BlockPos> frontier = core;
+      for (int layer = 0; layer < HALO_LAYERS; layer++) {
+         Set<BlockPos> next = new HashSet<>();
+         for (BlockPos p : frontier) {
+            for (Direction d : Direction.values()) {
+               BlockPos n = p.relative(d);
+               if (core.contains(n) || bituminous.contains(n) || next.contains(n) || !inRegion(origin, n.getX(), n.getZ()) || n.getY() < -62) {
+                  continue;
+               }
+               if (level.getBlockState(n).is(Blocks.DEEPSLATE) && random.nextFloat() < HALO_CHANCE) {
+                  next.add(n.immutable());
+               }
+            }
+         }
+         bituminous.addAll(next);
+         frontier = next;
+      }
+      Set<BlockPos> weathered = new HashSet<>();
+      for (BlockPos p : bituminous) {
+         for (Direction d : Direction.values()) {
+            BlockPos n = p.relative(d);
+            if (core.contains(n) || bituminous.contains(n) || weathered.contains(n) || !inRegion(origin, n.getX(), n.getZ()) || n.getY() < -62) {
+               continue;
+            }
+            if (level.getBlockState(n).is(Blocks.DEEPSLATE) && random.nextFloat() < WEATHERED_CHANCE) {
+               weathered.add(n.immutable());
+            }
+         }
+      }
+      swap(level, bituminous, DenseOres.BITUMINOUS);
+      swap(level, weathered, DenseOres.WEATHERED);
+   }
+
+   private static void swap(WorldGenLevel level, Set<BlockPos> spots, net.minecraft.world.level.block.Block block) {
+      for (BlockPos p : spots) {
+         BlockState old = level.getBlockState(p);
+         if (old.is(Blocks.DEEPSLATE)) {
+            level.setBlock(p, block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, old.getValue(BlockStateProperties.AXIS)), 2);
+         }
+      }
    }
 
    // ---------------------------------------------------------------- coal
 
-   private boolean coal(WorldGenLevel level, BlockPos origin, RandomSource random) {
+   private boolean coal(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random) {
       BlockState coal = DenseOres.COAL.defaultBlockState();
       double radius = 3.5 + random.nextDouble() * 3.0;
       int top = 1 + random.nextInt(2);
@@ -103,12 +163,11 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
                continue;
             }
             for (int i = 0; i < top; i++) {
-               any |= put(level, origin, origin.offset(dx, i, dz), coal);
+               any |= put(core, level, origin, origin.offset(dx, i, dz), coal);
             }
-            // The lower layer is a little smaller, with deepslate between the two.
             if (d <= limit * 0.85) {
                for (int i = 0; i < bottom; i++) {
-                  any |= put(level, origin, origin.offset(dx, -gap - 1 - i, dz), coal);
+                  any |= put(core, level, origin, origin.offset(dx, -gap - 1 - i, dz), coal);
                }
             }
          }
@@ -118,7 +177,7 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
 
    // ---------------------------------------------------------------- iron and gold
 
-   private boolean blob(WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, double tuffShare, double calciteShare) {
+   private boolean blob(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, double tuffShare, double calciteShare) {
       boolean any = false;
       int blobs = 1 + random.nextInt(2);
       for (int b = 0; b < blobs; b++) {
@@ -137,7 +196,7 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
                   }
                   double roll = random.nextDouble();
                   BlockState state = roll < tuffShare ? Blocks.TUFF.defaultBlockState() : (roll < tuffShare + calciteShare ? Blocks.CALCITE.defaultBlockState() : ore);
-                  any |= put(level, origin, centre.offset(dx, dy, dz), state);
+                  any |= put(core, level, origin, centre.offset(dx, dy, dz), state);
                }
             }
          }
@@ -147,76 +206,79 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
 
    // ---------------------------------------------------------------- copper and lapis
 
-   private boolean branching(WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, int maxBlocks) {
+   /** A straight trunk with a little up-and-down wobble, and side branches every few blocks that turn downward and fork, so it reads clearly as a branching vein. */
+   private boolean tree(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, int maxBlocks, int trunkLength) {
       int[] budget = {maxBlocks};
-      double yaw = random.nextDouble() * Math.PI * 2.0;
-      Vec3 dir = new Vec3(Math.cos(yaw), (random.nextDouble() - 0.5) * 0.5, Math.sin(yaw));
-      boolean any = this.grow(level, origin, random, ore, Vec3.atCenterOf(origin), dir, 12 + random.nextInt(5), 0, budget);
-      // A second trunk the other way, so the vein is not one-sided.
-      any |= this.grow(level, origin, random, ore, Vec3.atCenterOf(origin), dir.scale(-1.0), 8 + random.nextInt(4), 0, budget);
-      return any;
-   }
-
-   private boolean grow(WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, Vec3 start, Vec3 startDir, int steps, int depth, int[] budget) {
+      Direction along = random.nextBoolean() ? Direction.EAST : Direction.SOUTH;
+      if (random.nextBoolean()) {
+         along = along.getOpposite();
+      }
+      Direction side = along.getClockWise();
       boolean any = false;
-      Vec3 pos = start;
-      Vec3 dir = startDir;
-      for (int i = 0; i < steps && budget[0] > 0; i++) {
-         pos = pos.add(dir);
-         BlockPos p = BlockPos.containing(pos);
-         if (put(level, origin, p, ore)) {
-            budget[0]--;
-            any = true;
+      BlockPos pos = origin;
+      int sign = 1;
+      for (int i = 0; i < trunkLength && budget[0] > 0; i++) {
+         pos = pos.relative(along);
+         if (random.nextFloat() < 0.25F) {
+            pos = pos.above(random.nextBoolean() ? 1 : -1);
          }
-         // A little thickness.
-         if (random.nextFloat() < 0.35F) {
-            Direction side = Direction.getRandom(random);
-            if (put(level, origin, p.relative(side), ore)) {
-               budget[0]--;
-            }
+         any |= this.mark(core, level, origin, pos, ore, budget);
+         // The trunk is two blocks thick in places.
+         if (random.nextFloat() < 0.4F) {
+            this.mark(core, level, origin, pos.above(), ore, budget);
          }
-         dir = dir.add((random.nextDouble() - 0.5) * 0.5, (random.nextDouble() - 0.5) * 0.35, (random.nextDouble() - 0.5) * 0.5).normalize();
-         // Forks.
-         if (depth < 3 && i > 2 && random.nextFloat() < 0.14F) {
-            Vec3 forkDir = dir.add((random.nextDouble() - 0.5) * 1.4, (random.nextDouble() - 0.5) * 0.8, (random.nextDouble() - 0.5) * 1.4).normalize();
-            any |= this.grow(level, origin, random, ore, pos, forkDir, Math.max(3, (steps - i) * 2 / 3), depth + 1, budget);
+         if (i >= 2 && i % 4 == 2) {
+            Direction dir = sign > 0 ? side : side.getOpposite();
+            sign = -sign;
+            this.branch(core, level, origin, random, ore, pos, dir, 4 + random.nextInt(4), 1, budget);
          }
       }
       return any;
    }
 
+   private void branch(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockState ore, BlockPos start, Direction dir, int length, int depth, int[] budget) {
+      BlockPos pos = start;
+      for (int i = 0; i < length && budget[0] > 0; i++) {
+         // Mostly outward, and every so often a step down, so the branches droop like the drawing.
+         pos = random.nextFloat() < 0.35F ? pos.below() : pos.relative(dir);
+         this.mark(core, level, origin, pos, ore, budget);
+         if (depth < 2 && i >= 2 && random.nextFloat() < 0.4F) {
+            Direction fork = random.nextBoolean() ? dir.getClockWise() : dir.getCounterClockWise();
+            this.branch(core, level, origin, random, ore, pos, fork, Math.max(2, (length - i)), depth + 1, budget);
+         }
+      }
+   }
+
+   private boolean mark(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, BlockPos pos, BlockState ore, int[] budget) {
+      if (put(core, level, origin, pos, ore)) {
+         budget[0]--;
+         return true;
+      }
+      return false;
+   }
+
    // ---------------------------------------------------------------- diamond
 
-   /** A pipe from the origin down: radius r0 at the top shrinking to a point after length blocks, stepped, lumpy, mostly tuff with a few dense diamond ores. */
-   private boolean pipe(WorldGenLevel level, BlockPos origin, RandomSource random, double r0, int length, double density) {
+   /** A solid cone from the origin down: radius r0 at the top shrinking to a point after length blocks (stepped in half blocks), tuff all through with a few diamond ores in it. */
+   private boolean cone(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, double r0, int length, double density) {
       BlockState ore = DenseOres.DIAMOND.defaultBlockState();
       BlockState tuff = Blocks.TUFF.defaultBlockState();
-      double ph1 = random.nextDouble() * 6.28;
-      double ph2 = random.nextDouble() * 6.28;
-      // The pipe leans a little as it goes down.
-      double driftX = (random.nextDouble() - 0.5) * 0.25;
-      double driftZ = (random.nextDouble() - 0.5) * 0.25;
+      double driftX = (random.nextDouble() - 0.5) * 0.2;
+      double driftZ = (random.nextDouble() - 0.5) * 0.2;
       boolean any = false;
       for (int dy = 0; dy < length; dy++) {
          double t = dy / (double)length;
-         // Stepped: the radius changes in half-block jumps, like the drawing.
          double r = Math.round(r0 * Math.pow(1.0 - t, 0.8) * 2.0) / 2.0;
          int cx = (int)Math.round(driftX * dy);
          int cz = (int)Math.round(driftZ * dy);
          int reach = (int)Math.ceil(r) + 1;
          for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-               double d = Math.sqrt(dx * dx + dz * dz);
-               double limit = r * (0.82 + 0.18 * Math.sin(dx * 1.1 + ph1 + dy * 0.3) * Math.cos(dz * 0.9 + ph2));
-               if (d > limit + 0.3) {
+               if (Math.sqrt(dx * dx + dz * dz) > r + 0.2) {
                   continue;
                }
-               double roll = random.nextDouble();
-               if (roll < density) {
-                  any |= put(level, origin, origin.offset(cx + dx, -dy, cz + dz), ore);
-               } else if (roll < density + DIAMOND_TUFF) {
-                  any |= put(level, origin, origin.offset(cx + dx, -dy, cz + dz), tuff);
-               }
+               BlockState state = random.nextDouble() < density ? ore : tuff;
+               any |= put(core, level, origin, origin.offset(cx + dx, -dy, cz + dz), state);
             }
          }
       }
@@ -225,7 +287,7 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
 
    // ---------------------------------------------------------------- redstone
 
-   private boolean redstone(WorldGenLevel level, BlockPos origin, RandomSource random) {
+   private boolean redstone(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random) {
       int minX = (origin.getX() >> 4) << 4;
       int minZ = (origin.getZ() >> 4) << 4;
       for (int i = 0; i < REDSTONE_TRIES; i++) {
@@ -237,15 +299,14 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
             continue;
          }
          int mainHeight = 5 + random.nextInt(6);
-         boolean placed = this.pillar(level, origin, random, floor, mainHeight, true);
-         // Neighbours: a few, each a different height (and some a different size), close enough to touch the main one.
+         boolean placed = this.pillar(core, level, origin, random, floor, mainHeight, true);
          int neighbours = 2 + random.nextInt(4);
          for (int n = 0; n < neighbours; n++) {
             int ox = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
             int oz = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
             BlockPos nf = findFloor(level, x + ox, floor.getY() + 3, z + oz);
             if (nf != null && Math.abs(nf.getY() - floor.getY()) <= 3) {
-               placed |= this.pillar(level, origin, random, nf, 2 + random.nextInt(mainHeight), random.nextBoolean());
+               placed |= this.pillar(core, level, origin, random, nf, 2 + random.nextInt(mainHeight), random.nextBoolean());
             }
          }
          if (placed) {
@@ -255,7 +316,6 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
       return false;
    }
 
-   /** Air with room above it on solid deepslate, searching down from startY (up to 20 blocks). */
    private static BlockPos findFloor(WorldGenLevel level, int x, int startY, int z) {
       for (int y = startY; y > startY - 20 && y > -60; y--) {
          BlockPos p = new BlockPos(x, y, z);
@@ -267,22 +327,46 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
       return null;
    }
 
-   /** One pillar of deepslate (1 by 1 or 2 by 2) rising from the floor until it is the right height or hits the ceiling, with bands of dense redstone ore across it. */
-   private boolean pillar(WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos base, int height, boolean wide) {
+   /**
+    * One pillar of deepslate (1 by 1 or 2 by 2) with bands of redstone ore. Every column finds its own ground: it only stands where there is solid, dry rock directly under it
+    * (up to 4 blocks below the start), so no corner hangs in the air.
+    */
+   private boolean pillar(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos base, int height, boolean wide) {
       BlockState deepslate = Blocks.DEEPSLATE.defaultBlockState();
       BlockState redstone = DenseOres.REDSTONE.defaultBlockState();
       boolean any = false;
       int size = wide ? 2 : 1;
+      int top = base.getY() + height;
       for (int dx = 0; dx < size; dx++) {
          for (int dz = 0; dz < size; dz++) {
-            for (int h = 0; h < height; h++) {
-               BlockPos pos = base.offset(dx, h, dz);
-               if (!inRegion(origin, pos.getX(), pos.getZ()) || !level.getBlockState(pos).isAir()) {
+            int x = base.getX() + dx;
+            int z = base.getZ() + dz;
+            if (!inRegion(origin, x, z)) {
+               continue;
+            }
+            int y = base.getY();
+            int dropped = 0;
+            while (level.getBlockState(new BlockPos(x, y - 1, z)).isAir() && dropped < 4) {
+               y--;
+               dropped++;
+            }
+            BlockState ground = level.getBlockState(new BlockPos(x, y - 1, z));
+            if (ground.isAir() || !ground.getFluidState().isEmpty() || !replaceable(ground)) {
+               continue;
+            }
+            int raised = 0;
+            while (!level.getBlockState(new BlockPos(x, y, z)).isAir() && raised < 2) {
+               y++;
+               raised++;
+            }
+            for (int yy = y; yy < top; yy++) {
+               BlockPos pos = new BlockPos(x, yy, z);
+               if (!level.getBlockState(pos).isAir()) {
                   break;
                }
-               // Bands: every third layer, most of the blocks in it.
-               boolean band = h % 3 == 1 && random.nextFloat() < 0.75F;
+               boolean band = (yy - base.getY()) % 3 == 1 && random.nextFloat() < 0.75F;
                level.setBlock(pos, band ? redstone : deepslate, 2);
+               core.add(pos.immutable());
                any = true;
             }
          }

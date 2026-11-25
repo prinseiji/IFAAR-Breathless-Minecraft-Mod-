@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "breathless:block/weathered_deepslate_top",
+    "side": "breathless:block/weathered_deepslate"
+  }
+}
