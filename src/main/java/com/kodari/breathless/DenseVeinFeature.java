@@ -41,8 +41,13 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
    /** Most blocks a branching vein may place. */
    static final int COPPER_BLOCKS = 80;
    static final int LAPIS_BLOCKS = 45;
-   /** Redstone pillars: tries per chunk to find a cave floor. */
+   /** Redstone pillars: tries per chunk to find a cave floor, the chance a cluster is a monolith with satellites or a crowd of pillars (otherwise an ordinary cluster), and how much of each band turns to ore. Lower the band chances for less redstone. */
    static final int REDSTONE_TRIES = 8;
+   static final float MONOLITH_CHANCE = 0.30F;
+   static final float FOREST_CHANCE = 0.35F;
+   static final float MONOLITH_BAND_CHANCE = 0.35F;
+   static final float SATELLITE_BAND_CHANCE = 0.5F;
+   static final float FOREST_BAND_CHANCE = 0.45F;
    /** The wrap: layers of bituminous deepslate around a vein, the chance each reachable block turns, and the chance for the weathered ring. */
    static final int HALO_LAYERS = 2;
    static final float HALO_CHANCE = 0.85F;
@@ -287,6 +292,7 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
 
    // ---------------------------------------------------------------- redstone
 
+   /** Clusters of pillars on a cave floor: a monolith with satellites, a crowd of pillars, or an ordinary cluster. */
    private boolean redstone(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random) {
       int minX = (origin.getX() >> 4) << 4;
       int minZ = (origin.getZ() >> 4) << 4;
@@ -298,22 +304,69 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
          if (floor == null) {
             continue;
          }
-         int mainHeight = 5 + random.nextInt(6);
-         boolean placed = this.pillar(core, level, origin, random, floor, mainHeight, true);
-         int neighbours = 2 + random.nextInt(4);
-         for (int n = 0; n < neighbours; n++) {
-            int ox = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
-            int oz = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
-            BlockPos nf = findFloor(level, x + ox, floor.getY() + 3, z + oz);
-            if (nf != null && Math.abs(nf.getY() - floor.getY()) <= 3) {
-               placed |= this.pillar(core, level, origin, random, nf, 2 + random.nextInt(mainHeight), random.nextBoolean());
-            }
+         float roll = random.nextFloat();
+         boolean placed;
+         if (roll < MONOLITH_CHANCE) {
+            placed = this.monolith(core, level, origin, random, floor);
+         } else if (roll < MONOLITH_CHANCE + FOREST_CHANCE) {
+            placed = this.forest(core, level, origin, random, floor);
+         } else {
+            placed = this.cluster(core, level, origin, random, floor);
          }
          if (placed) {
             return true;
          }
       }
       return false;
+   }
+
+   /** One tall monolith (3 by 3, 14 to 25 blocks) with satellite pillars around it that get shorter the further they are, like stairs down from it. */
+   private boolean monolith(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos floor) {
+      int mainHeight = 14 + random.nextInt(12);
+      boolean placed = this.pillar(core, level, origin, random, floor, mainHeight, 3, 4, MONOLITH_BAND_CHANCE);
+      int satellites = 5 + random.nextInt(4);
+      for (int n = 0; n < satellites; n++) {
+         int ox = (random.nextBoolean() ? 1 : -1) * (3 + random.nextInt(5));
+         int oz = (random.nextBoolean() ? 1 : -1) * (3 + random.nextInt(5));
+         double dist = Math.sqrt(ox * ox + oz * oz);
+         int height = (int)Math.max(2, mainHeight * (0.75 - 0.06 * dist) * (0.6 + random.nextDouble() * 0.4));
+         BlockPos nf = findFloor(level, floor.getX() + ox, floor.getY() + 4, floor.getZ() + oz);
+         if (nf != null && Math.abs(nf.getY() - floor.getY()) <= 4) {
+            placed |= this.pillar(core, level, origin, random, nf, height, 1 + random.nextInt(3), 3, SATELLITE_BAND_CHANCE);
+         }
+      }
+      return placed;
+   }
+
+   /** A crowd of 8 to 14 pillars close together, 4 to 12 blocks tall, mostly 1 by 1. */
+   private boolean forest(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos floor) {
+      boolean placed = false;
+      int count = 8 + random.nextInt(7);
+      for (int n = 0; n < count; n++) {
+         int ox = random.nextInt(15) - 7;
+         int oz = random.nextInt(15) - 7;
+         BlockPos nf = n == 0 ? floor : findFloor(level, floor.getX() + ox, floor.getY() + 4, floor.getZ() + oz);
+         if (nf != null && Math.abs(nf.getY() - floor.getY()) <= 4) {
+            placed |= this.pillar(core, level, origin, random, nf, 4 + random.nextInt(9), random.nextFloat() < 0.3F ? 2 : 1, 4, FOREST_BAND_CHANCE);
+         }
+      }
+      return placed;
+   }
+
+   /** The ordinary cluster: one main pillar (2 by 2) and a few neighbours of different heights and sizes. */
+   private boolean cluster(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos floor) {
+      int mainHeight = 5 + random.nextInt(6);
+      boolean placed = this.pillar(core, level, origin, random, floor, mainHeight, 2, 3, 0.75F);
+      int neighbours = 2 + random.nextInt(4);
+      for (int n = 0; n < neighbours; n++) {
+         int ox = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
+         int oz = (random.nextBoolean() ? 1 : -1) * (2 + random.nextInt(3));
+         BlockPos nf = findFloor(level, floor.getX() + ox, floor.getY() + 3, floor.getZ() + oz);
+         if (nf != null && Math.abs(nf.getY() - floor.getY()) <= 3) {
+            placed |= this.pillar(core, level, origin, random, nf, 2 + random.nextInt(mainHeight), 1 + random.nextInt(2), 3, 0.75F);
+         }
+      }
+      return placed;
    }
 
    private static BlockPos findFloor(WorldGenLevel level, int x, int startY, int z) {
@@ -328,14 +381,13 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
    }
 
    /**
-    * One pillar of deepslate (1 by 1 or 2 by 2) with bands of redstone ore. Every column finds its own ground: it only stands where there is solid, dry rock directly under it
-    * (up to 4 blocks below the start), so no corner hangs in the air.
+    * One pillar of deepslate, size by size, with a band of redstone ore every bandEvery layers (each block of the band turning to ore with the given chance).
+    * Every column finds its own ground: it only stands where there is solid, dry rock directly under it (up to 4 blocks below the start), so no corner hangs in the air.
     */
-   private boolean pillar(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos base, int height, boolean wide) {
+   private boolean pillar(Set<BlockPos> core, WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos base, int height, int size, int bandEvery, float bandChance) {
       BlockState deepslate = Blocks.DEEPSLATE.defaultBlockState();
       BlockState redstone = DenseOres.REDSTONE.defaultBlockState();
       boolean any = false;
-      int size = wide ? 2 : 1;
       int top = base.getY() + height;
       for (int dx = 0; dx < size; dx++) {
          for (int dz = 0; dz < size; dz++) {
@@ -364,7 +416,7 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
                if (!level.getBlockState(pos).isAir()) {
                   break;
                }
-               boolean band = (yy - base.getY()) % 3 == 1 && random.nextFloat() < 0.75F;
+               boolean band = (yy - base.getY()) % bandEvery == bandEvery / 2 && random.nextFloat() < bandChance;
                level.setBlock(pos, band ? redstone : deepslate, 2);
                core.add(pos.immutable());
                any = true;

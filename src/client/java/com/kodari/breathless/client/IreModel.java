@@ -40,6 +40,9 @@ public class IreModel extends EntityModel<IreRenderState> {
    };
    private final Map<String, ModelPart> bones = new HashMap<>();
    private final float[] tmp = new float[3];
+   /** The jaw cube (see createBodyLayer) and how much it is squeezed along z: 7 blocks of depth drawn from a texture laid out for 9. */
+   private static final float JAW_DEPTH_SCALE = 7.0F / 9.0F;
+   private final ModelPart jaw;
 
    public IreModel(ModelPart root) {
       super(root);
@@ -50,6 +53,7 @@ public class IreModel extends EntityModel<IreRenderState> {
          }
          this.bones.put(path[path.length - 1], part);
       }
+      this.jaw = this.bones.get("head").getChild("head_c2");
    }
 
    public static LayerDefinition createBodyLayer() {
@@ -58,7 +62,8 @@ public class IreModel extends EntityModel<IreRenderState> {
       PartDefinition g_waist = root.addOrReplaceChild("waist", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, 25.5F, 0F, 0F, 0F, 0F));
       PartDefinition g_head = g_waist.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, -13.7F, 5F, 0F, 0F, 0F));
       g_head.addOrReplaceChild("head_c1", CubeListBuilder.create().texOffs(33, 53).addBox(-1F, -2F, -2F, 2F, 1F, 4F, new CubeDeformation(0F)), PartPose.offsetAndRotation(2.5F, 0.2F, -6F, -0.08727F, 0F, 0F));
-      g_head.addOrReplaceChild("head_c2", CubeListBuilder.create().texOffs(0, 0).addBox(-1F, -1F, -9F, 7F, 2F, 7F, new CubeDeformation(0F)), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+      // The jaw: its texture is laid out for a box 9 deep, but the box is 7 deep. So it is built 9 deep (at the texture offset 0, 5) and squeezed to 7/9 along z at run time (JAW_DEPTH_SCALE in setupAnim), which keeps your stretched UV exactly.
+      g_head.addOrReplaceChild("head_c2", CubeListBuilder.create().texOffs(0, 5).addBox(-1F, -1F, -11.57143F, 7F, 2F, 9F, new CubeDeformation(0F)), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
       PartDefinition g_teeth = g_head.addOrReplaceChild("teeth", CubeListBuilder.create(), PartPose.offsetAndRotation(0.7F, 0.6F, -9.1F, 0F, 0F, 0F));
       g_teeth.addOrReplaceChild("teeth_c1", CubeListBuilder.create().texOffs(35, 1).addBox(0.3F, -3F, 0F, 0.7F, 2.2F, 0.7F, new CubeDeformation(0F)), PartPose.offsetAndRotation(-1.3F, 0F, 0F, -0.21804F, 0.00755F, 0.03408F));
       PartDefinition g_teeth2 = g_head.addOrReplaceChild("teeth2", CubeListBuilder.create(), PartPose.offsetAndRotation(1.7F, 0.4F, -9.1F, 0F, 0F, 0F));
@@ -131,6 +136,7 @@ public class IreModel extends EntityModel<IreRenderState> {
    public void setupAnim(IreRenderState state) {
       super.setupAnim(state);
       this.resetPose();
+      this.jaw.zScale = JAW_DEPTH_SCALE;
       float s = state.stateSeconds;
       if (state.deathSeconds >= 0.0F) {
          this.apply(IreAnims.DEATH, Math.min(state.deathSeconds, IreAnims.DEATH.length()));
