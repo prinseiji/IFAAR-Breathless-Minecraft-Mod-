@@ -8,14 +8,11 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -26,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,10 +47,7 @@ public class MistakeInit implements ModInitializer {
       FabricDefaultAttributeRegistry.register(MISTAKE, Mistake.createAttributes());
 
       ResourceKey<Item> aberrationKey = ResourceKey.create(Registries.ITEM, Breathless.id("aberration"));
-      ABERRATION = Registry.register(BuiltInRegistries.ITEM, aberrationKey, new Item(new Item.Properties().setId(aberrationKey).stacksTo(1).rarity(Rarity.UNCOMMON)
-         .component(DataComponents.LORE, new ItemLore(List.of(
-            Component.translatable("breathless.lore.aberration_1").withStyle(ChatFormatting.DARK_AQUA),
-            Component.translatable("breathless.lore.aberration_2").withStyle(ChatFormatting.DARK_AQUA))))));
+      ABERRATION = Registry.register(BuiltInRegistries.ITEM, aberrationKey, new Item(new Item.Properties().setId(aberrationKey).stacksTo(1).rarity(Rarity.UNCOMMON)));
       ResourceKey<Item> eggKey = ResourceKey.create(Registries.ITEM, Breathless.id("mistake_spawn_egg"));
       MISTAKE_EGG = Registry.register(BuiltInRegistries.ITEM, eggKey, new SpawnEggItem(new Item.Properties().setId(eggKey).spawnEgg(MISTAKE)));
 

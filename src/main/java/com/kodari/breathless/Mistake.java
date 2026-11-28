@@ -27,10 +27,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -45,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Mistake: the corrupted corpse of a baby sniffer that climbs out of the spot where you died with an Aberration on you. It holds everything you were carrying
- * and hates you for it. Killing it drops every item. It can only be hurt while it is up: fire, lava, falls, drowning and the void cannot touch it, so your things cannot be lost to the place you died.
+ * and hates you for it. It cannot walk: it is half stuck in the ground and only turns to face you, and bites what comes close. Killing it drops every item. It can only be hurt while it is up: fire, lava, falls, drowning and the void cannot touch it, so your things cannot be lost to the place you died.
  * If nothing hurts it (and it hurts nothing) for NEGLECT_TICKS it burrows. Burrowed, it digs towards you (you hear it) and comes back up close to you after RETURN_DELAY_TICKS.
  * It is saved with its items, so it survives unloading and restarts. It is a Monster only for its behaviour: it never spawns by itself.
  */
@@ -61,11 +60,11 @@ public class Mistake extends Monster {
 
    // ---- Numbers to tune. Times are ticks (20 per second) and match the clip lengths. ----
    static final double HEALTH = 40.0;
-   static final double SPEED = 0.3;
+   static final double SPEED = 0.0;
    static final double FOLLOW_RANGE = 40.0;
    static final float ATTACK_DAMAGE = 5.0F;
    /** It bites when this close (blocks, centre to centre). Clip is 0.5 s and the jaws land at 0.2 s. */
-   static final double ATTACK_RANGE = 2.3;
+   static final double ATTACK_RANGE = 3.0;
    static final int ATTACK_TICKS = 10;
    static final int HIT_AT = 4;
    static final int ATTACK_COOLDOWN = 20;
@@ -73,15 +72,15 @@ public class Mistake extends Monster {
    static final int EMERGE_TICKS = 47;
    static final int BURROW_TICKS = 26;
    static final int DEATH_TICKS = 40;
-   /** Nothing hurt (either way) for this long and it burrows: 45 s. */
-   static final int NEGLECT_TICKS = 900;
+   /** Nothing hurt (either way) for this long and it burrows: 20 s. */
+   static final int NEGLECT_TICKS = 400;
    /** Burrowed: at least this long before it comes back up (20 s), it must be within RETURN_RANGE of you to dig towards you, and it digs this many blocks per tick. */
    static final int RETURN_DELAY_TICKS = 400;
    static final double RETURN_RANGE = 80.0;
    static final double DIG_SPEED = 0.25;
    /** It comes up between these distances from you. */
-   static final double EMERGE_MIN = 6.0;
-   static final double EMERGE_MAX = 11.0;
+   static final double EMERGE_MIN = 3.5;
+   static final double EMERGE_MAX = 6.0;
    /** How many stacks it can hold (a player has 41 slots). */
    static final int LOOT_SLOTS = 64;
 
@@ -107,7 +106,7 @@ public class Mistake extends Monster {
          .add(Attributes.MOVEMENT_SPEED, SPEED)
          .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE)
          .add(Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE)
-         .add(Attributes.KNOCKBACK_RESISTANCE, 0.3);
+         .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
    }
 
    @Override
@@ -118,9 +117,7 @@ public class Mistake extends Monster {
 
    @Override
    protected void registerGoals() {
-      this.goalSelector.addGoal(0, new FloatGoal(this));
-      this.goalSelector.addGoal(1, new ChaseGoal());
-      this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.5));
+      this.goalSelector.addGoal(1, new FaceGoal());
       this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
       this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
       this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, (target, level) -> this.isQuarry(target)));
@@ -474,43 +471,44 @@ public class Mistake extends Monster {
       return null;
    }
 
-   // ---- chasing ----
+   // ---- it never moves: it only turns to face you ----
 
-   private class ChaseGoal extends Goal {
-      private int repath;
-
-      ChaseGoal() {
-         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+   private class FaceGoal extends Goal {
+      FaceGoal() {
+         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
       }
 
       @Override
       public boolean canUse() {
          LivingEntity target = Mistake.this.getTarget();
-         return target != null && target.isAlive() && !Mistake.this.locked() && Mistake.this.getState() != ATTACK;
-      }
-
-      @Override
-      public boolean canContinueToUse() {
-         return this.canUse();
-      }
-
-      @Override
-      public void start() {
-         this.repath = 0;
+         return target != null && target.isAlive() && !Mistake.this.locked();
       }
 
       @Override
       public void tick() {
          LivingEntity target = Mistake.this.getTarget();
-         if (target == null) {
-            return;
-         }
-         Mistake.this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-         if (--this.repath <= 0) {
-            this.repath = 4;
-            Mistake.this.getNavigation().moveTo(target, 1.0);
+         if (target != null) {
+            Mistake.this.getLookControl().setLookAt(target, 30.0F, 30.0F);
          }
       }
+   }
+
+   /** Half stuck in the ground, it can only turn: knockback, pushing and explosions cannot move it sideways (it can still fall). */
+   @Override
+   public void setDeltaMovement(Vec3 movement) {
+      super.setDeltaMovement(0.0, movement.y, 0.0);
+   }
+
+   /** Its body always faces the same way as its head, so it really turns to face you. */
+   @Override
+   protected BodyRotationControl createBodyControl() {
+      return new BodyRotationControl(this) {
+         @Override
+         public void clientTick() {
+            Mistake.this.yBodyRot = Mistake.this.getYRot();
+            Mistake.this.yHeadRot = Mistake.this.getYRot();
+         }
+      };
    }
 
    // ---- death and saving ----
