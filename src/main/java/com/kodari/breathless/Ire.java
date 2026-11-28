@@ -524,7 +524,7 @@ public class Ire extends Monster implements StruggleHolder {
    /** Parries, knockback and explosions cannot move it sideways (it can still fall). */
    @Override
    public void setDeltaMovement(Vec3 movement) {
-      super.setDeltaMovement(0.0, movement.y, 0.0);
+      super.setDeltaMovement(new Vec3(0.0, movement.y, 0.0));
    }
 
    @Override

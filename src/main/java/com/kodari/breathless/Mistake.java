@@ -496,7 +496,7 @@ public class Mistake extends Monster {
    /** Half stuck in the ground, it can only turn: knockback, pushing and explosions cannot move it sideways (it can still fall). */
    @Override
    public void setDeltaMovement(Vec3 movement) {
-      super.setDeltaMovement(0.0, movement.y, 0.0);
+      super.setDeltaMovement(new Vec3(0.0, movement.y, 0.0));
    }
 
    /** Its body always faces the same way as its head, so it really turns to face you. */
