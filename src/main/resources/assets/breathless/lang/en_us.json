@@ -203,5 +203,18 @@
   "item.breathless.mistake_spawn_egg": "Mistake Spawn Egg",
   "entity.breathless.mistake": "Mistake",
   "breathless.lore.aberration_1": "I am the hand of madness, and with said hand—",
-  "breathless.lore.aberration_2": "madness will be made."
+  "breathless.lore.aberration_2": "madness will be made.",
+  "item.breathless.white_matter": "White Matter",
+  "item.breathless.grey_matter": "Grey Matter",
+  "item.breathless.seething_flesh": "Seething Flesh",
+  "item.breathless.engram": "Engram",
+  "breathless.lore.white_matter_1": "Soft, yet firm to the touch.",
+  "breathless.lore.white_matter_2": "You can feel each fiber in your hands.",
+  "breathless.lore.grey_matter_1": "Very soft, like jelly.",
+  "breathless.lore.grey_matter_2": "It settles in your hands uncomfortably.",
+  "breathless.lore.seething_flesh_1": "Revolting. Just holding it irritates you.",
+  "breathless.lore.seething_flesh_2": "Somehow rotting and fresh at the same time.",
+  "breathless.lore.engram_1": "To forget the experiences you wish to remember,",
+  "breathless.lore.engram_2": "at the time it suits you most.",
+  "breathless.tooltip.engram_stored": "Stored experience: %s"
 }

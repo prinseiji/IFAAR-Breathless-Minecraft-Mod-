@@ -8,7 +8,8 @@
   "entrypoints": {
     "main": [
       "com.kodari.breathless.Breathless",
-      "com.kodari.breathless.MistakeInit"
+      "com.kodari.breathless.MistakeInit",
+      "com.kodari.breathless.OrganInit"
     ],
     "client": [
       "com.kodari.breathless.client.BreathlessClient",

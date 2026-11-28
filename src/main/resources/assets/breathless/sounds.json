@@ -1713,5 +1713,32 @@
         "volume": 0.8
       }
     ]
+  },
+  "engram_store": {
+    "sounds": [
+      {
+        "name": "breathless:engram_store",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "engram_withdraw": {
+    "sounds": [
+      {
+        "name": "breathless:engram_withdraw",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "engram_reject": {
+    "sounds": [
+      {
+        "name": "breathless:engram_reject",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
   }
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "breathless:white_matter",
+    "breathless:white_matter",
+    "breathless:grey_matter",
+    "breathless:grey_matter",
+    "minecraft:echo_shard"
+  ],
+  "result": {
+    "id": "breathless:engram",
+    "count": 1
+  }
+}

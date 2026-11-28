@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sniffer_egg",
+    "minecraft:echo_shard",
+    "minecraft:echo_shard",
+    "breathless:rotting_heart",
+    "breathless:seething_flesh",
+    "breathless:seething_flesh",
+    "breathless:seething_flesh",
+    "breathless:seething_flesh"
+  ],
+  "result": {
+    "id": "breathless:aberration",
+    "count": 1
+  }
+}

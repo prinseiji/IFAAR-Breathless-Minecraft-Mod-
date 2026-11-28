@@ -195,6 +195,7 @@ public class Carrion extends Mob {
    private void burst(ServerLevel level) {
       boolean burnt = this.isOnFire();
       GasClouds.start(level, this.position().add(0.0, 0.8, 0.0), burnt);
+      OrganInit.carrionBurst(level, this);
       this.remove(Entity.RemovalReason.KILLED);
    }
 
