@@ -417,7 +417,6 @@ public class Mistake extends Monster {
       }
       if (this.stateTicks == HIT_AT && target != null && target.isAlive() && this.distanceTo(target) < ATTACK_RANGE + 0.9) {
          if (target.hurtServer(level, level.damageSources().mobAttack(this), ATTACK_DAMAGE)) {
-            target.knockback(0.5, this.getX() - target.getX(), this.getZ() - target.getZ());
             this.neglect = 0;
          }
       }
