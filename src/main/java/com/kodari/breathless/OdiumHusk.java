@@ -35,6 +35,12 @@ public class OdiumHusk extends Mob {
       return false;
    }
 
+   /** Nothing can knock a fake out of the ground. */
+   @Override
+   public void setDeltaMovement(net.minecraft.world.phys.Vec3 movement) {
+      super.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+   }
+
    @Override
    public boolean isPushable() {
       return false;

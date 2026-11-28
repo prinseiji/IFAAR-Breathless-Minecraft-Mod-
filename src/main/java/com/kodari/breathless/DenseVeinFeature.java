@@ -416,8 +416,11 @@ public class DenseVeinFeature extends Feature<NoneFeatureConfiguration> {
                if (!level.getBlockState(pos).isAir()) {
                   break;
                }
-               boolean band = (yy - base.getY()) % bandEvery == bandEvery / 2 && random.nextFloat() < bandChance;
-               level.setBlock(pos, band ? redstone : deepslate, 2);
+               // The rows around the ore band are wrapped too: bituminous deepslate next to it, then weathered, then plain deepslate.
+               int dist = Math.abs(Math.floorMod(yy - base.getY(), bandEvery) - bandEvery / 2);
+               BlockState state = dist == 0 ? (random.nextFloat() < bandChance ? redstone : DenseOres.BITUMINOUS.defaultBlockState())
+                  : (dist == 1 ? DenseOres.BITUMINOUS.defaultBlockState() : (dist == 2 ? DenseOres.WEATHERED.defaultBlockState() : deepslate));
+               level.setBlock(pos, state, 2);
                core.add(pos.immutable());
                any = true;
             }

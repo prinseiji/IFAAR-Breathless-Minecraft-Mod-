@@ -68,6 +68,12 @@ public class Carrion extends Mob {
       return false;
    }
 
+   /** Nothing can knock it off its patch of sculk. */
+   @Override
+   public void setDeltaMovement(net.minecraft.world.phys.Vec3 movement) {
+      super.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+   }
+
    @Override
    public boolean isPushable() {
       return false;

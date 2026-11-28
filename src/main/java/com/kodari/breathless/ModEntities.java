@@ -58,6 +58,8 @@ public final class ModEntities {
          Odium.struggle(context.player());
          Ire.struggle(context.player());
       });
+      // Fire, soul fire and healing on the sculk creatures.
+      SculkCreatures.init();
       // Nobody stays "held" across a server stopping.
       ServerLifecycleEvents.SERVER_STOPPED.register(server -> Odium.HELD.clear());
       // The gas clouds and sculk spread that Carrions leave behind tick on the server.
