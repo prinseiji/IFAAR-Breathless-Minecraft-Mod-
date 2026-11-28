@@ -7,10 +7,12 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.kodari.breathless.Breathless"
+      "com.kodari.breathless.Breathless",
+      "com.kodari.breathless.MistakeInit"
     ],
     "client": [
-      "com.kodari.breathless.client.BreathlessClient"
+      "com.kodari.breathless.client.BreathlessClient",
+      "com.kodari.breathless.client.MistakeClient"
     ]
   },
   "depends": {

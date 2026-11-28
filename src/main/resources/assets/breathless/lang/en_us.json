@@ -198,5 +198,10 @@
   "block.breathless.dense_diamond_ore": "Bituminous Diamond Ore",
   "block.breathless.dense_emerald_ore": "Bituminous Emerald Ore",
   "block.breathless.bituminous_deepslate": "Bituminous Deepslate",
-  "block.breathless.weathered_deepslate": "Weathered Deepslate"
+  "block.breathless.weathered_deepslate": "Weathered Deepslate",
+  "item.breathless.aberration": "Aberration",
+  "item.breathless.mistake_spawn_egg": "Mistake Spawn Egg",
+  "entity.breathless.mistake": "Mistake",
+  "breathless.lore.aberration_1": "It does nothing on its own. It only waits.",
+  "breathless.lore.aberration_2": "What you carry will not stay where you fall."
 }

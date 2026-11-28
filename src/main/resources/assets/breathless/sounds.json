@@ -1623,5 +1623,95 @@
         "stream": false
       }
     ]
+  },
+  "mistake_idle": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_idle_1",
+        "stream": false
+      },
+      {
+        "name": "breathless:mistake_idle_2",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_hurt": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_hurt_1",
+        "stream": false
+      },
+      {
+        "name": "breathless:mistake_hurt_2",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_death": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_death_1",
+        "stream": false
+      },
+      {
+        "name": "breathless:mistake_death_2",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_attack": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_attack_1",
+        "stream": false
+      },
+      {
+        "name": "breathless:mistake_attack_2",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_emerge": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_emerge",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "mistake_burrow": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_burrow",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_dig_far": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_dig_far",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_dig_closer": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_dig_closer",
+        "stream": false
+      }
+    ]
+  },
+  "mistake_dig_closest": {
+    "sounds": [
+      {
+        "name": "breathless:mistake_dig_closest",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
   }
 }
