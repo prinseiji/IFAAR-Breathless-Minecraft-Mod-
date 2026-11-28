@@ -47,7 +47,7 @@ public class MistakeInit implements ModInitializer {
       FabricDefaultAttributeRegistry.register(MISTAKE, Mistake.createAttributes());
 
       ResourceKey<Item> aberrationKey = ResourceKey.create(Registries.ITEM, Breathless.id("aberration"));
-      ABERRATION = Registry.register(BuiltInRegistries.ITEM, aberrationKey, new Item(new Item.Properties().setId(aberrationKey).stacksTo(1).rarity(Rarity.UNCOMMON)));
+      ABERRATION = Registry.register(BuiltInRegistries.ITEM, aberrationKey, new Item(new Item.Properties().setId(aberrationKey).stacksTo(1).rarity(Rarity.EPIC)));
       ResourceKey<Item> eggKey = ResourceKey.create(Registries.ITEM, Breathless.id("mistake_spawn_egg"));
       MISTAKE_EGG = Registry.register(BuiltInRegistries.ITEM, eggKey, new SpawnEggItem(new Item.Properties().setId(eggKey).spawnEgg(MISTAKE)));
 

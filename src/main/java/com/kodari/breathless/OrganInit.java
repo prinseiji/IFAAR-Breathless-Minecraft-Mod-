@@ -63,7 +63,7 @@ public class OrganInit implements ModInitializer {
       GREY_MATTER = organ("grey_matter", GREY_MATTER_EXPOSURE);
       SEETHING_FLESH = organ("seething_flesh", FLESH_EXPOSURE);
       ResourceKey<Item> engramKey = ResourceKey.create(Registries.ITEM, Breathless.id("engram"));
-      ENGRAM = Registry.register(BuiltInRegistries.ITEM, engramKey, new EngramItem(new Item.Properties().setId(engramKey).stacksTo(1).rarity(Rarity.UNCOMMON)));
+      ENGRAM = Registry.register(BuiltInRegistries.ITEM, engramKey, new EngramItem(new Item.Properties().setId(engramKey).stacksTo(1).rarity(Rarity.EPIC)));
 
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
          entries.accept(WHITE_MATTER);

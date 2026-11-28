@@ -190,7 +190,7 @@ public class SarcophagusInit implements ModInitializer {
       ResourceKey<Item> ribKey = ResourceKey.create(Registries.ITEM, Breathless.id("rib"));
       RIB = Registry.register(BuiltInRegistries.ITEM, ribKey, new Item(new Item.Properties().setId(ribKey)));
       ResourceKey<Item> sarcKey = ResourceKey.create(Registries.ITEM, Breathless.id("sarcophagus"));
-      SARCOPHAGUS = Registry.register(BuiltInRegistries.ITEM, sarcKey, new SarcophagusItem(new Item.Properties().setId(sarcKey).stacksTo(1).rarity(Rarity.UNCOMMON)));
+      SARCOPHAGUS = Registry.register(BuiltInRegistries.ITEM, sarcKey, new SarcophagusItem(new Item.Properties().setId(sarcKey).stacksTo(1).rarity(Rarity.EPIC)));
 
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(RIB));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(SARCOPHAGUS));

@@ -14,7 +14,8 @@
     ],
     "client": [
       "com.kodari.breathless.client.BreathlessClient",
-      "com.kodari.breathless.client.MistakeClient"
+      "com.kodari.breathless.client.MistakeClient",
+      "com.kodari.breathless.client.TagClient"
     ]
   },
   "depends": {
