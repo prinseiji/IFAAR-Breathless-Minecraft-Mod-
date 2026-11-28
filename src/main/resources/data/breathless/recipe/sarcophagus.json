@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "RER",
+    "SRS"
+  ],
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "R": "breathless:rib",
+    "E": "minecraft:echo_shard"
+  },
+  "result": {
+    "id": "breathless:sarcophagus",
+    "count": 1
+  }
+}

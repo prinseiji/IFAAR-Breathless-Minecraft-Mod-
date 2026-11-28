@@ -216,5 +216,18 @@
   "breathless.lore.seething_flesh_2": "Somehow rotting and fresh at the same time.",
   "breathless.lore.engram_1": "To forget the experiences you wish to remember,",
   "breathless.lore.engram_2": "at the time it suits you most.",
-  "breathless.tooltip.engram_stored": "Stored experience: %s"
+  "breathless.tooltip.engram_stored": "Stored experience: %s points (about level %s)",
+  "item.breathless.rib": "Rib",
+  "item.breathless.sarcophagus": "Sarcophagus",
+  "breathless.tooltip.sarcophagus_empty": "Empty",
+  "breathless.tooltip.sarcophagus_holds": "Holding %s of %s:",
+  "breathless.lore.rib_1": "Hard and uncomfortably curved. It sits awkwardly in your palms,",
+  "breathless.lore.rib_2": "as if it still expects to wrap around something.",
+  "breathless.lore.sarcophagus_1": "A hunger bound in stone that only festers the more servings you offer it—",
+  "breathless.lore.sarcophagus_2": "unless you do something about it.",
+  "subtitles.breathless.sarcophagus_capture": "Sarcophagus swallows",
+  "subtitles.breathless.sarcophagus_release": "Sarcophagus opens",
+  "subtitles.breathless.sarcophagus_reject": "Sarcophagus refuses",
+  "subtitles.breathless.sarcophagus_warning": "Sarcophagus groans",
+  "subtitles.breathless.sarcophagus_consume": "Sarcophagus consumes"
 }
