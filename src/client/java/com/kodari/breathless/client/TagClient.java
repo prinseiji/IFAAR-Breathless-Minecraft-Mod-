@@ -23,6 +23,8 @@ public class TagClient implements ClientModInitializer {
    private static final int ABOMINATION_A = 0x0F7F9F;
    private static final int ABOMINATION_B = 0x3CCBFF;
 
+   private static final net.minecraft.network.chat.FontDescription VCR = new net.minecraft.network.chat.FontDescription.Resource(com.kodari.breathless.Breathless.id("vcr"));
+
    private static int mix(int a, int b, double t) {
       int r = (int) (((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
       int g = (int) (((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
@@ -35,7 +37,7 @@ public class TagClient implements ClientModInitializer {
       double time = System.currentTimeMillis() / 700.0;
       for (int i = 0; i < text.length(); i++) {
          double t = 0.5 + 0.5 * Math.sin(time - i * 0.45);
-         out.append(Component.literal(String.valueOf(text.charAt(i))).withStyle(Style.EMPTY.withColor(mix(a, b, t))));
+         out.append(Component.literal(String.valueOf(text.charAt(i))).withStyle(Style.EMPTY.withColor(mix(a, b, t)).withFont(VCR)));
       }
       return out;
    }
