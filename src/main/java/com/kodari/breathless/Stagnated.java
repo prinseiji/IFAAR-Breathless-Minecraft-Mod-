@@ -144,6 +144,8 @@ public class Stagnated extends Monster {
    public int unarmClock = -1;
    /** The rare diamond-armored mace variant ("sweaty"): wind-charge launch, mace smash, water-bucket clutch. */
    private boolean sweaty;
+   /** Until this tick the healing he gets from the golden apple he just ate is his own and goes through (healing from anyone else still backfires, see SculkHealMixin). */
+   public int ownHealingUntil;
    /** True when a Rotting Heart brought him (false = he spawned on his own). */
    private boolean summoned;
    /** A Warden that hit him: the one thing he will fight back against. */
@@ -1611,6 +1613,7 @@ public class Stagnated extends Monster {
          this.faceTarget();
          if (at == Tuning.SWEATY_ENRAGE_EAT_DONE) {
             this.holdTemp(null);
+            this.ownHealingUntil = this.tickCount + 400;
             this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 400, 1));
             this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION, 2400, 3));
             // Phase two: stronger and faster for the rest of the fight (the vanilla effect swirl shows it).
@@ -1710,6 +1713,7 @@ public class Stagnated extends Monster {
          }
          if (this.eatTicks == 0) {
             this.holdTemp(null);
+            this.ownHealingUntil = this.tickCount + 100;
             this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 1));
             this.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.ABSORPTION, 2400, 0));
             this.playSound(SoundEvents.PLAYER_BURP, 0.8F, 1.0F);
