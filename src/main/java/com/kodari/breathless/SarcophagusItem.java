@@ -49,7 +49,7 @@ public class SarcophagusItem extends Item {
          return InteractionResult.PASS;
       }
       String id = held.remove(held.size() - 1);
-      EntityType<?> type = EntityType.byString(id).orElse(null);
+      EntityType<?> type = SarcophagusInit.typeOf(id);
       Entity mob = type == null ? null : type.create(level, EntitySpawnReason.TRIGGERED);
       if (mob != null) {
          BlockPos at = context.getClickedPos().relative(context.getClickedFace());

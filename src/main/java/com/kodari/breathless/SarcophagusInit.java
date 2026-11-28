@@ -74,6 +74,12 @@ public class SarcophagusInit implements ModInitializer {
       return SECONDS_BY_COUNT[Math.max(0, Math.min(SECONDS_BY_COUNT.length, mobs) - 1)] * 20L;
    }
 
+   /** The entity type for a saved id, or null if it no longer exists. */
+   public static EntityType<?> typeOf(String id) {
+      net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.tryParse(id);
+      return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
+   }
+
    private static SoundEvent sound(String name) {
       return Registry.register(BuiltInRegistries.SOUND_EVENT, Breathless.id(name), SoundEvent.createVariableRangeEvent(Breathless.id(name)));
    }
@@ -100,7 +106,8 @@ public class SarcophagusInit implements ModInitializer {
    /** What it cannot hold: the big ones, and the Mistake (it holds a player's things). */
    private static boolean banned(Entity e) {
       EntityType<?> t = e.getType();
-      return t == EntityType.IRON_GOLEM || t == EntityType.WARDEN || t == EntityType.ENDER_DRAGON || t == EntityType.WITHER || t == MistakeInit.MISTAKE;
+      String id = EntityType.getKey(t).toString();
+      return id.equals("minecraft:iron_golem") || id.equals("minecraft:warden") || id.equals("minecraft:ender_dragon") || id.equals("minecraft:wither") || t == MistakeInit.MISTAKE;
    }
 
    private static void play(ServerLevel level, Entity at, SoundEvent sound) {

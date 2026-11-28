@@ -36,7 +36,7 @@ public class MistakeClient implements ClientModInitializer {
                } else {
                   lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_holds", held.size(), SarcophagusInit.MAX_MOBS).withStyle(ChatFormatting.GREEN));
                   for (String id : held) {
-                     EntityType<?> mob = EntityType.byString(id).orElse(null);
+                     EntityType<?> mob = SarcophagusInit.typeOf(id);
                      lines.add(at++, Component.literal("  ").append(mob == null ? Component.literal(id) : mob.getDescription()).withStyle(ChatFormatting.GRAY));
                   }
                }
