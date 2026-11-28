@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "breathless:aberration"
+      }
+    },
+    "has_seething_flesh": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "breathless:seething_flesh"
+          }
+        ]
+      }
+    },
+    "has_rotting_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "breathless:rotting_heart"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seething_flesh",
+      "has_rotting_heart"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "breathless:aberration"
+    ]
+  }
+}

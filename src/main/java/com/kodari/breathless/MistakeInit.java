@@ -102,6 +102,7 @@ public class MistakeInit implements ModInitializer {
       mistake.fill(things);
       level.addFreshEntity(mistake);
       mistake.beginEmerging();
+      SarcophagusInit.markMistake(player.getUUID(), spot);
       level.playSound(null, spot.x, spot.y, spot.z, MistakeSounds.EMERGE, SoundSource.HOSTILE, 1.6F, 1.0F);
    }
 

@@ -1740,5 +1740,50 @@
         "volume": 0.8
       }
     ]
+  },
+  "sarcophagus_capture": {
+    "sounds": [
+      {
+        "name": "breathless:sarcophagus_capture",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "sarcophagus_release": {
+    "sounds": [
+      {
+        "name": "breathless:sarcophagus_release",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "sarcophagus_reject": {
+    "sounds": [
+      {
+        "name": "breathless:sarcophagus_reject",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "sarcophagus_warning": {
+    "sounds": [
+      {
+        "name": "breathless:sarcophagus_warning",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "sarcophagus_consume": {
+    "sounds": [
+      {
+        "name": "breathless:sarcophagus_consume",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
   }
 }

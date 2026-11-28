@@ -39,7 +39,7 @@ public class OrganInit implements ModInitializer {
    public static final int WARDEN_FLESH_MIN = 8;
    public static final int WARDEN_FLESH_MAX = 12;
    /** The Engram holds up to the experience of this level. */
-   public static final int ENGRAM_MAX_LEVEL = 30;
+   public static final int ENGRAM_MAX_LEVEL = 50;
 
    public static DataComponentType<Integer> ENGRAM_XP;
    public static Item WHITE_MATTER;

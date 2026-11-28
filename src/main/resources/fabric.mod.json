@@ -9,7 +9,8 @@
     "main": [
       "com.kodari.breathless.Breathless",
       "com.kodari.breathless.MistakeInit",
-      "com.kodari.breathless.OrganInit"
+      "com.kodari.breathless.OrganInit",
+      "com.kodari.breathless.SarcophagusInit"
     ],
     "client": [
       "com.kodari.breathless.client.BreathlessClient",

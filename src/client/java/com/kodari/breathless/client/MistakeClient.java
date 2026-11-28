@@ -1,7 +1,10 @@
 package com.kodari.breathless.client;
 
 import com.kodari.breathless.MistakeInit;
+import com.kodari.breathless.EngramItem;
 import com.kodari.breathless.OrganInit;
+import com.kodari.breathless.SarcophagusInit;
+import net.minecraft.world.entity.EntityType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -18,12 +21,25 @@ public class MistakeClient implements ClientModInitializer {
       // The Aberration's description only shows while Shift is held.
       ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
          String organ = stack.is(OrganInit.WHITE_MATTER) ? "white_matter" : stack.is(OrganInit.GREY_MATTER) ? "grey_matter"
-            : stack.is(OrganInit.SEETHING_FLESH) ? "seething_flesh" : stack.is(OrganInit.ENGRAM) ? "engram" : null;
+            : stack.is(OrganInit.SEETHING_FLESH) ? "seething_flesh" : stack.is(OrganInit.ENGRAM) ? "engram"
+            : stack.is(SarcophagusInit.RIB) ? "rib" : stack.is(SarcophagusInit.SARCOPHAGUS) ? "sarcophagus" : null;
          if (organ != null) {
             int at = Math.min(1, lines.size());
             if (stack.is(OrganInit.ENGRAM)) {
                int stored = stack.getOrDefault(OrganInit.ENGRAM_XP, 0);
-               lines.add(at++, Component.translatable("breathless.tooltip.engram_stored", stored).withStyle(stored > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+               lines.add(at++, Component.translatable("breathless.tooltip.engram_stored", stored, EngramItem.levelOf(stored)).withStyle(stored > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+            }
+            if (stack.is(SarcophagusInit.SARCOPHAGUS)) {
+               java.util.List<String> held = stack.getOrDefault(SarcophagusInit.SARC_MOBS, java.util.List.<String>of());
+               if (held.isEmpty()) {
+                  lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_empty").withStyle(ChatFormatting.GRAY));
+               } else {
+                  lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_holds", held.size(), SarcophagusInit.MAX_MOBS).withStyle(ChatFormatting.GREEN));
+                  for (String id : held) {
+                     EntityType<?> mob = EntityType.byString(id).orElse(null);
+                     lines.add(at++, Component.literal("  ").append(mob == null ? Component.literal(id) : mob.getDescription()).withStyle(ChatFormatting.GRAY));
+                  }
+               }
             }
             if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
                lines.add(at++, Component.translatable("breathless.lore." + organ + "_1").withStyle(ChatFormatting.DARK_AQUA));

@@ -34,6 +34,24 @@ public class EngramItem extends Item {
       return level >= 30 ? 112 + (level - 30) * 9 : level >= 15 ? 37 + (level - 15) * 5 : 7 + level * 2;
    }
 
+   /** The level that this many points amounts to. */
+   public static int levelOf(int points) {
+      int level = 0;
+      while (pointsAtLevel(level + 1) <= points) {
+         level++;
+      }
+      return level;
+   }
+
+   /** Sets the player's experience to exactly this many points (level, bar and total all agree). */
+   static void setTotalPoints(Player player, int points) {
+      points = Math.max(0, points);
+      int level = levelOf(points);
+      player.experienceLevel = level;
+      player.experienceProgress = (points - pointsAtLevel(level)) / (float) needed(level);
+      player.totalExperience = points;
+   }
+
    static int totalPoints(Player player) {
       return pointsAtLevel(player.experienceLevel) + Math.round(player.experienceProgress * needed(player.experienceLevel));
    }
@@ -50,7 +68,7 @@ public class EngramItem extends Item {
             this.sound(level, player, OrganSounds.ENGRAM_REJECT);
             return InteractionResult.FAIL;
          }
-         player.giveExperiencePoints(stored);
+         setTotalPoints(player, totalPoints(player) + stored);
          this.sound(level, player, OrganSounds.ENGRAM_WITHDRAW);
          if (!player.isCreative()) {
             stack.shrink(1);
@@ -63,7 +81,7 @@ public class EngramItem extends Item {
          this.sound(level, player, OrganSounds.ENGRAM_REJECT);
          return InteractionResult.FAIL;
       }
-      player.giveExperiencePoints(-amount);
+      setTotalPoints(player, totalPoints(player) - amount);
       stack.set(OrganInit.ENGRAM_XP, stored + amount);
       this.sound(level, player, OrganSounds.ENGRAM_STORE);
       return InteractionResult.SUCCESS;

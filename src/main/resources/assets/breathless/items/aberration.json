@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "breathless:item/aberration"
+    "model": "breathless:item/aberration_shadow"
   }
 }

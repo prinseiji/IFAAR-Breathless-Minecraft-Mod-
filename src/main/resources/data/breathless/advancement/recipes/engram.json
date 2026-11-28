@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "breathless:engram"
+      }
+    },
+    "has_white_matter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "breathless:white_matter"
+          }
+        ]
+      }
+    },
+    "has_grey_matter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "breathless:grey_matter"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_white_matter",
+      "has_grey_matter"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "breathless:engram"
+    ]
+  }
+}
