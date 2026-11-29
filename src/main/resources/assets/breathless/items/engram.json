@@ -4,8 +4,21 @@
     "property": "minecraft:has_component",
     "component": "breathless:engram_xp",
     "on_true": {
-      "type": "minecraft:model",
-      "model": "breathless:item/engram_shadow"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "breathless:item/engram_shadow"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "breathless:item/engram_shadow_core"
+      }
     },
     "on_false": {
       "type": "minecraft:model",

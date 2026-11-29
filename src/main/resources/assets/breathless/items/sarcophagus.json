@@ -7,22 +7,61 @@
       {
         "when": 1,
         "model": {
-          "type": "minecraft:model",
-          "model": "breathless:item/sarcophagus_1"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "breathless:item/sarcophagus_1"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "breathless:item/sarcophagus_1_core"
+          }
         }
       },
       {
         "when": 2,
         "model": {
-          "type": "minecraft:model",
-          "model": "breathless:item/sarcophagus_2"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "breathless:item/sarcophagus_2"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "breathless:item/sarcophagus_2_core"
+          }
         }
       },
       {
         "when": 3,
         "model": {
-          "type": "minecraft:model",
-          "model": "breathless:item/sarcophagus_3"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "breathless:item/sarcophagus_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "breathless:item/sarcophagus_3_core"
+          }
         }
       }
     ],

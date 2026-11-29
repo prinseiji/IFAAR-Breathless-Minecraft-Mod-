@@ -3,7 +3,16 @@
   "minVersion": "0.8",
   "package": "com.kodari.breathless.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["HealMixin", "SkeletonAimMixin", "RecipeLockMixin", "AnvilMixin", "SilenceMixin", "SculkHealMixin", "WardenTargetMixin"],
+  "mixins": [
+    "HealMixin",
+    "SkeletonAimMixin",
+    "RecipeLockMixin",
+    "AnvilMixin",
+    "SilenceMixin",
+    "SculkHealMixin",
+    "WardenTargetMixin",
+    "ItemTagMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }
