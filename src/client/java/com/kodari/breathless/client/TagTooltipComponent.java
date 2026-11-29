@@ -88,6 +88,11 @@ public class TagTooltipComponent implements ClientTooltipComponent {
       return data.bigName() ? Math.max(w, width(font, data.name(), VCR_BIG)) : w;
    }
 
+   /** Same drawing under the older method name, in case this version still calls it that. */
+   public void renderImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor g) {
+      this.extractImage(font, x, y, width, height, g);
+   }
+
    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor g) {
       float open = open();
       if (data.bigName()) {

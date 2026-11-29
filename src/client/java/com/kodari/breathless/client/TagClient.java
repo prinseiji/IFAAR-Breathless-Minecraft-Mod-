@@ -5,7 +5,7 @@ import com.kodari.breathless.TagSpecs;
 import com.kodari.breathless.TagTooltipData;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
@@ -19,7 +19,7 @@ public class TagClient implements ClientModInitializer {
 
    @Override
    public void onInitializeClient() {
-      TooltipComponentCallback.EVENT.register(data -> data instanceof TagTooltipData d ? new TagTooltipComponent(d) : null);
+      ClientTooltipComponentCallback.EVENT.register(data -> data instanceof TagTooltipData d ? new TagTooltipComponent(d) : null);
       ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
          TagTooltipData data = TagSpecs.of(stack);
          if (data == null) {
