@@ -33,7 +33,7 @@ public class TagTooltipComponent implements ClientTooltipComponent {
    private float open() {
       long now = System.currentTimeMillis();
       String key = data.text() + data.name();
-      if (now - lastSeen > 250 || !key.equals(lastKey)) {
+      if (now - lastSeen > 800 || !key.equals(lastKey)) {
          openedAt = now;
       }
       lastSeen = now;
@@ -70,7 +70,7 @@ public class TagTooltipComponent implements ClientTooltipComponent {
          double t = 0.5 + 0.5 * Math.sin(time - i * 0.45);
          float alpha = Math.max(0.0F, Math.min(1.0F, open * (text.length() + 5) - i));
          int rgb = mix(BACK, mix(data.colourA(), data.colourB(), t), 0.35 + 0.65 * alpha);
-         int dy = wave && open >= 1.0F ? (int) Math.round(Math.sin(System.currentTimeMillis() / 450.0 - i * 0.6)) : 0;
+         int dy = wave && open >= 1.0F && Math.sin(System.currentTimeMillis() / 900.0 - i * 0.5) > 0.75 ? -1 : 0;
          if (alpha > 0.02F && !ch.equals(" ")) {
             g.text(font, c, cx, y + dy, (Math.max(5, (int) (alpha * 255.0F)) << 24) | rgb);
          }

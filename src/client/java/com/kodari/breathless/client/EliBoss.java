@@ -224,7 +224,7 @@ final class EliBoss {
       }
       float fade = Math.min(1.0F, captionLeft / 10.0F);
       float progress = plainCaption ? 1.0F : Math.min(1.0F, p2ticks / 200.0F);
-      int rgb = sculkCaption ? 0x3CCBFF : lerpColor(0x0F9F98, 0xFFFFFF, progress);
+      int rgb = sculkCaption ? 0x1496AD : lerpColor(0x0F9F98, 0xFFFFFF, progress);
       int al = Math.round(fade * 255.0F);
       int color = (al << 24) | rgb;
       int outline = al << 24;
@@ -235,8 +235,9 @@ final class EliBoss {
       int cx = x;
       for (int i = 0; i < caption.length(); i++) {
          String ch = String.valueOf(caption.charAt(i));
-         int jx = Math.floorMod(ticks * 7 + i * 13, 2 * jitter + 1) - jitter;
-         int jy = Math.floorMod(ticks * 11 + i * 5, 2 * jitter + 1) - jitter;
+         // The sculk caption shakes as one piece (every letter moves the same way), so it stays readable.
+         int jx = sculkCaption ? Math.floorMod(ticks * 7, 3) - 1 : Math.floorMod(ticks * 7 + i * 13, 2 * jitter + 1) - jitter;
+         int jy = sculkCaption ? Math.floorMod(ticks * 11, 3) - 1 : Math.floorMod(ticks * 11 + i * 5, 2 * jitter + 1) - jitter;
          int px = cx + jx;
          int py = y + jy;
          g.text(mc.font, ch, px - 1, py, outline);

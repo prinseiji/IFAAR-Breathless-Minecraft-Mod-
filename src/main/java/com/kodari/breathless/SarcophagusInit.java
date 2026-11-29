@@ -103,10 +103,14 @@ public class SarcophagusInit implements ModInitializer {
       stack.set(SARC_STAGE, SarcophagusItem.stageOf(mobs.size(), start, now));
    }
 
-   /** What it cannot hold: the big ones, and the Mistake (it holds a player's things). */
+   /** What it cannot hold: the big ones, and everything that belongs to this mod. */
    private static boolean banned(Entity e) {
       EntityType<?> t = e.getType();
       String id = EntityType.getKey(t).toString();
+      // Every creature of this mod (the Stagnated, Elijah, Carrions, Odiums, Ires, the Mistake...) stays out too.
+      if (EntityType.getKey(t).getNamespace().equals(Breathless.MOD_ID)) {
+         return true;
+      }
       return id.equals("minecraft:iron_golem") || id.equals("minecraft:warden") || id.equals("minecraft:ender_dragon") || id.equals("minecraft:wither") || t == MistakeInit.MISTAKE;
    }
 
@@ -195,16 +199,17 @@ public class SarcophagusInit implements ModInitializer {
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(RIB));
       CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(SARCOPHAGUS));
 
-      // Sculk-coloured, bordered tooltip background for the special items (Elijah's sword gets the gold one).
+      // Bordered tooltip background and a coloured name (the same colour in the tooltip and in the hotbar) for the special items.
       net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(context -> {
-         Item[] sculk = {OrganInit.WHITE_MATTER, OrganInit.GREY_MATTER, OrganInit.SEETHING_FLESH, OrganInit.ENGRAM, MistakeInit.ABERRATION, RIB, SARCOPHAGUS, ModItems.ROTTING_HEART};
-         for (Item item : sculk) {
-            if (item != null) {
-               context.modify(item, builder -> builder.set(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, Breathless.id("sculk")));
+         for (Item item : TagSpecs.items()) {
+            int[] colours = TagSpecs.colours(item);
+            if (item != null && colours != null) {
+               context.modify(item, builder -> {
+                  builder.set(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, Breathless.id(TagSpecs.style(item)));
+                  builder.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                     net.minecraft.network.chat.Component.translatable(item.getDescriptionId()).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(colours[0])));
+               });
             }
-         }
-         if (ModItems.ELI_SWORD != null) {
-            context.modify(ModItems.ELI_SWORD, builder -> builder.set(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, Breathless.id("relic")));
          }
       });
 

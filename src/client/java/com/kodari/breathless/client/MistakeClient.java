@@ -27,14 +27,14 @@ public class MistakeClient implements ClientModInitializer {
             int at = Math.min(1, lines.size());
             if (stack.is(OrganInit.ENGRAM)) {
                int stored = stack.getOrDefault(OrganInit.ENGRAM_XP, 0);
-               lines.add(at++, Component.translatable("breathless.tooltip.engram_stored", stored, EngramItem.levelOf(stored)).withStyle(stored > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+               lines.add(at++, Component.translatable("breathless.tooltip.engram_stored", stored, EngramItem.levelOf(stored)).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(stored > 0 ? 0x6BB89A : 0x8A9A98)));
             }
             if (stack.is(SarcophagusInit.SARCOPHAGUS)) {
                java.util.List<String> held = stack.getOrDefault(SarcophagusInit.SARC_MOBS, java.util.List.<String>of());
                if (held.isEmpty()) {
                   lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_empty").withStyle(ChatFormatting.GRAY));
                } else {
-                  lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_holds", held.size(), SarcophagusInit.MAX_MOBS).withStyle(ChatFormatting.GREEN));
+                  lines.add(at++, Component.translatable("breathless.tooltip.sarcophagus_holds", held.size(), SarcophagusInit.MAX_MOBS).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x6BB89A)));
                   for (String id : held) {
                      EntityType<?> mob = SarcophagusInit.typeOf(id);
                      lines.add(at++, Component.literal("  ").append(mob == null ? Component.literal(id) : mob.getDescription()).withStyle(ChatFormatting.GRAY));
@@ -42,8 +42,8 @@ public class MistakeClient implements ClientModInitializer {
                }
             }
             if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
-               lines.add(at++, Component.translatable("breathless.lore." + organ + "_1").withStyle(ChatFormatting.DARK_AQUA));
-               lines.add(at, Component.translatable("breathless.lore." + organ + "_2").withStyle(ChatFormatting.DARK_AQUA));
+               lines.add(at++, Component.translatable("breathless.lore." + organ + "_1").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x7FA9A4).withItalic(true)));
+               lines.add(at, Component.translatable("breathless.lore." + organ + "_2").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x7FA9A4).withItalic(true)));
             } else {
                lines.add(at, Component.translatable("breathless.tooltip.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
             }
@@ -52,8 +52,8 @@ public class MistakeClient implements ClientModInitializer {
          if (stack.is(MistakeInit.ABERRATION)) {
             int at = Math.min(1, lines.size());
             if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
-               lines.add(at++, Component.translatable("breathless.lore.aberration_1").withStyle(ChatFormatting.DARK_AQUA));
-               lines.add(at, Component.translatable("breathless.lore.aberration_2").withStyle(ChatFormatting.DARK_AQUA));
+               lines.add(at++, Component.translatable("breathless.lore.aberration_1").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x7FA9A4).withItalic(true)));
+               lines.add(at, Component.translatable("breathless.lore.aberration_2").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x7FA9A4).withItalic(true)));
             } else {
                lines.add(at, Component.translatable("breathless.tooltip.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
             }
