@@ -1,0 +1,31 @@
+{
+  "parent": "breathless:malignant_flesh",
+  "display": {
+    "icon": {
+      "id": "breathless:white_matter"
+    },
+    "title": {
+      "translate": "advancements.breathless.nothing_here_is_vegetarian.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.nothing_here_is_vegetarian.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "breathless:white_matter",
+            "breathless:grey_matter"
+          ]
+        }
+      }
+    }
+  }
+}

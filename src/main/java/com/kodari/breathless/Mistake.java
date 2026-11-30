@@ -165,6 +165,10 @@ public class Mistake extends Monster {
 
    // ---- who it hates ----
 
+   public UUID ownerId() {
+      return this.ownerId;
+   }
+
    public void setOwner(UUID owner) {
       this.ownerId = owner;
    }
@@ -395,6 +399,9 @@ public class Mistake extends Monster {
          this.setTarget(null);
          this.getNavigation().stop();
          level.playSound(null, this.getX(), this.getY(), this.getZ(), MistakeSounds.BURROW, SoundSource.HOSTILE, 1.6F, 1.0F);
+         if (this.ownerId != null && level.getPlayerByUUID(this.ownerId) instanceof ServerPlayer owner) {
+            Achievements.award(owner, "run_from_your_demons");
+         }
          this.setState(BURROW);
          return;
       }
@@ -413,7 +420,7 @@ public class Mistake extends Monster {
          this.getLookControl().setLookAt(target, 60.0F, 60.0F);
       }
       if (this.stateTicks == HIT_AT && target != null && target.isAlive() && this.distanceTo(target) < ATTACK_RANGE + 0.9) {
-         if (target.hurtServer(level, SculkDamage.mistake(level, this), ATTACK_DAMAGE)) {
+         if (target.hurtServer(level, level.damageSources().mobAttack(this), ATTACK_DAMAGE)) {
             this.neglect = 0;
          }
       }

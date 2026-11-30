@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:fetch_me_their_souls",
+  "display": {
+    "icon": {
+      "id": "minecraft:rotten_flesh"
+    },
+    "title": {
+      "translate": "advancements.breathless.feed_me_seymour.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.feed_me_seymour.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

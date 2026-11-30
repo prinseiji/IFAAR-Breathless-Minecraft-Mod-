@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:fetch_me_their_souls",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "translate": "advancements.breathless.hard_pill_to_swallow.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.hard_pill_to_swallow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

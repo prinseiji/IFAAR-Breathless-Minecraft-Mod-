@@ -69,6 +69,9 @@ public class EngramItem extends Item {
             return InteractionResult.FAIL;
          }
          setTotalPoints(player, totalPoints(player) + stored);
+         if (player instanceof ServerPlayer withdrawer) {
+            Achievements.award(withdrawer, "recall");
+         }
          this.sound(level, player, OrganSounds.ENGRAM_WITHDRAW);
          if (!player.isCreative()) {
             stack.shrink(1);
@@ -83,6 +86,9 @@ public class EngramItem extends Item {
       }
       setTotalPoints(player, totalPoints(player) - amount);
       stack.set(OrganInit.ENGRAM_XP, stored + amount);
+      if (stored + amount >= pointsAtLevel(OrganInit.ENGRAM_MAX_LEVEL) && player instanceof ServerPlayer filler) {
+         Achievements.award(filler, "my_mind_full_of_memories");
+      }
       this.sound(level, player, OrganSounds.ENGRAM_STORE);
       return InteractionResult.SUCCESS;
    }

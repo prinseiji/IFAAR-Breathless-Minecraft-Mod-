@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:memory_leak",
+  "display": {
+    "icon": {
+      "id": "breathless:sarcophagus"
+    },
+    "title": {
+      "translate": "advancements.breathless.fetch_me_their_souls.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.fetch_me_their_souls.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

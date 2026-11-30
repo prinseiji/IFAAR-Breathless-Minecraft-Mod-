@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:memory_leak",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "translate": "advancements.breathless.recall.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.recall.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

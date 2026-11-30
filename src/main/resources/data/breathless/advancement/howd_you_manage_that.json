@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:blown_to_smithereens",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.breathless.howd_you_manage_that.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.howd_you_manage_that.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

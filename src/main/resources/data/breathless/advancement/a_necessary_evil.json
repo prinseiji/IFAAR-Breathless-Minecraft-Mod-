@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:like_father_like_son",
+  "display": {
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.breathless.a_necessary_evil.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.a_necessary_evil.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:the_imperfect_vessel",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancements.breathless.no_hit_world_record.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.no_hit_world_record.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

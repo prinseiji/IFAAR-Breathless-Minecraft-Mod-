@@ -1,0 +1,26 @@
+{
+  "parent": "breathless:nothing_here_is_vegetarian",
+  "display": {
+    "icon": {
+      "id": "breathless:engram"
+    },
+    "title": {
+      "translate": "advancements.breathless.memory_leak.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.memory_leak.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "breathless:engram"
+      }
+    }
+  }
+}

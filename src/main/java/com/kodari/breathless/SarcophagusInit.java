@@ -132,6 +132,9 @@ public class SarcophagusInit implements ModInitializer {
       // Rejected: a mob it cannot hold, no room, or it is too far gone for one more.
       boolean late = !held.isEmpty() && (now - start) * 100L >= totalTicks(held.size() + 1) * STAGE_3_PERCENT;
       if (banned(target) || held.size() >= MAX_MOBS || late) {
+         if (banned(target) && player instanceof ServerPlayer rejected) {
+            Achievements.award(rejected, "hard_pill_to_swallow");
+         }
          play(level, player, REJECT);
          return InteractionResult.SUCCESS;
       }
@@ -140,6 +143,12 @@ public class SarcophagusInit implements ModInitializer {
       level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY() + target.getBbHeight() / 2.0, target.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
       target.discard();
       play(level, player, CAPTURE);
+      if (player instanceof ServerPlayer catcher) {
+         Achievements.award(catcher, "fetch_me_their_souls");
+         if (held.size() >= MAX_MOBS) {
+            Achievements.award(catcher, "full_house");
+         }
+      }
       return InteractionResult.SUCCESS;
    }
 
@@ -159,6 +168,7 @@ public class SarcophagusInit implements ModInitializer {
             setHeld(stack, List.of(), now);
             ((ServerLevel) player.level()).sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
             play((ServerLevel) player.level(), player, CONSUME);
+            Achievements.award(player, "feed_me_seymour");
             continue;
          }
          int stage = SarcophagusItem.stageOf(held.size(), start, now);

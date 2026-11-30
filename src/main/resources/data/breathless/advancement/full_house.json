@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:fetch_me_their_souls",
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.breathless.full_house.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.full_house.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:the_imperfect_vessel",
+  "display": {
+    "icon": {
+      "id": "breathless:eli_sword"
+    },
+    "title": {
+      "translate": "advancements.breathless.deicide.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.deicide.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

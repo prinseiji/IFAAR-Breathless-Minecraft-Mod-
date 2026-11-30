@@ -1,0 +1,30 @@
+{
+  "parent": "breathless:fetch_me_their_souls",
+  "display": {
+    "icon": {
+      "id": "breathless:rib"
+    },
+    "title": {
+      "translate": "advancements.breathless.spare_rib.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.spare_rib.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "breathless:rib"
+          }
+        ]
+      }
+    }
+  }
+}

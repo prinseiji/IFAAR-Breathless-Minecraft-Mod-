@@ -1,0 +1,23 @@
+{
+  "parent": "breathless:play_god",
+  "display": {
+    "icon": {
+      "id": "breathless:mistake_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.breathless.like_father_like_son.title"
+    },
+    "description": {
+      "translate": "advancements.breathless.like_father_like_son.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -116,6 +116,7 @@ public final class EliSummon {
                Achievements.award(player, "plus_parry");
             }
             parry(player, source.getEntity());
+            AchievementsExtra.parried(player, source.getEntity());
             reflectParried(player, source, amount);
             return false;
          }

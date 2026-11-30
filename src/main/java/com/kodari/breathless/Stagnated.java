@@ -1521,6 +1521,7 @@ public class Stagnated extends Monster {
             e.hurtServer(level, ModDamage.slothBlast(level, this), 1.0E6F);
          }
       }
+      AchievementsExtra.survivedBlast(level, this);
       BlockPos center = this.blockPosition();
       int ri = (int)Math.ceil(Tuning.HARD_SCULK_RADIUS);
       java.util.List<BlockPos> cols = new java.util.ArrayList<>();
