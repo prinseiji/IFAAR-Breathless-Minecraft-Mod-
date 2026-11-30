@@ -413,7 +413,7 @@ public class Mistake extends Monster {
          this.getLookControl().setLookAt(target, 60.0F, 60.0F);
       }
       if (this.stateTicks == HIT_AT && target != null && target.isAlive() && this.distanceTo(target) < ATTACK_RANGE + 0.9) {
-         if (target.hurtServer(level, level.damageSources().mobAttack(this), ATTACK_DAMAGE)) {
+         if (target.hurtServer(level, SculkDamage.mistake(level, this), ATTACK_DAMAGE)) {
             this.neglect = 0;
          }
       }

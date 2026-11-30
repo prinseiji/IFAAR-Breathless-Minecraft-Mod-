@@ -458,7 +458,7 @@ public class Ire extends Monster implements StruggleHolder {
          && this.level() instanceof ServerLevel level) {
          // Both swings of the double attack must land, so the short invulnerability from the first one is cleared.
          this.quarry.invulnerableTime = 0;
-         this.quarry.hurtServer(level, level.damageSources().mobAttack(this), damage);
+         this.quarry.hurtServer(level, SculkDamage.ire(level, this), damage);
       }
    }
 

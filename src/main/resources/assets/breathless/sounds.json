@@ -262,7 +262,8 @@
         "weight": 1,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_spot"
   },
   "ethan_wind": {
     "sounds": [
@@ -284,7 +285,8 @@
         "weight": 1,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_wind"
   },
   "ethan_smash": {
     "sounds": [
@@ -312,7 +314,8 @@
         "weight": 1,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_smash"
   },
   "crossbow_fire": {
     "sounds": [
@@ -321,7 +324,8 @@
         "stream": false,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.crossbow_fire"
   },
   "combo_warning": {
     "sounds": [
@@ -330,7 +334,8 @@
         "stream": false,
         "attenuation_distance": 32
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.combo_warning"
   },
   "stun_warning": {
     "sounds": [
@@ -339,7 +344,8 @@
         "stream": false,
         "attenuation_distance": 48
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.stun_warning"
   },
   "ethan_stun": {
     "sounds": [
@@ -373,7 +379,8 @@
         "weight": 3,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_stun"
   },
   "ethan_clutch": {
     "sounds": [
@@ -423,7 +430,8 @@
         "weight": 1,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_death"
   },
   "ethan_enrage": {
     "sounds": [
@@ -457,7 +465,8 @@
         "stream": false,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_enrage"
   },
   "ethan_enraged_sfx": {
     "sounds": [
@@ -465,7 +474,8 @@
         "name": "breathless:ethan_enraged_sfx",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_enrage"
   },
   "ethan_summon": {
     "sounds": [
@@ -474,7 +484,8 @@
         "stream": false,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ethan_summon"
   },
   "eli_death_sfx": {
     "sounds": [
@@ -483,7 +494,8 @@
         "stream": false,
         "attenuation_distance": 48
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.eli_death"
   },
   "heart_destroyed": {
     "sounds": [
@@ -492,7 +504,8 @@
         "stream": false,
         "attenuation_distance": 40
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.heart_destroyed"
   },
   "eli_phase_one": {
     "sounds": [
@@ -525,7 +538,8 @@
         "stream": false,
         "attenuation_distance": 32
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.parry"
   },
   "sloth_justdie": {
     "sounds": [
@@ -885,7 +899,8 @@
         "stream": false,
         "attenuation_distance": 24
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.nidus_heartbeat"
   },
   "sloth_thatmakesfiveofthem": {
     "sounds": [
@@ -1155,7 +1170,8 @@
         "stream": false,
         "attenuation_distance": 32
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.parry"
   },
   "sloth_stab": {
     "sounds": [
@@ -1382,7 +1398,8 @@
         "name": "breathless:anathema_idle_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_idle"
   },
   "anathema_idle_2": {
     "sounds": [
@@ -1390,7 +1407,8 @@
         "name": "breathless:anathema_idle_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_idle"
   },
   "anathema_hit_1": {
     "sounds": [
@@ -1398,7 +1416,8 @@
         "name": "breathless:anathema_hit_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_hit"
   },
   "anathema_hit_2": {
     "sounds": [
@@ -1406,7 +1425,8 @@
         "name": "breathless:anathema_hit_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_hit"
   },
   "anathema_hit_3": {
     "sounds": [
@@ -1414,7 +1434,8 @@
         "name": "breathless:anathema_hit_3",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_hit"
   },
   "anathema_death": {
     "sounds": [
@@ -1422,7 +1443,8 @@
         "name": "breathless:anathema_death",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_death"
   },
   "anathema_burst": {
     "sounds": [
@@ -1430,7 +1452,8 @@
         "name": "breathless:anathema_burst",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.anathema_burst"
   },
   "carrion_idle_1": {
     "sounds": [
@@ -1438,7 +1461,8 @@
         "name": "breathless:carrion_idle_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.carrion_idle"
   },
   "carrion_idle_2": {
     "sounds": [
@@ -1446,7 +1470,8 @@
         "name": "breathless:carrion_idle_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.carrion_idle"
   },
   "carrion_idle_3": {
     "sounds": [
@@ -1454,7 +1479,8 @@
         "name": "breathless:carrion_idle_3",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.carrion_idle"
   },
   "carrion_explode": {
     "sounds": [
@@ -1462,7 +1488,8 @@
         "name": "breathless:carrion_explode",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.carrion_explode"
   },
   "odium_idle_1": {
     "sounds": [
@@ -1470,7 +1497,8 @@
         "name": "breathless:odium_idle_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_idle"
   },
   "odium_idle_2": {
     "sounds": [
@@ -1478,7 +1506,8 @@
         "name": "breathless:odium_idle_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_idle"
   },
   "odium_idle_3": {
     "sounds": [
@@ -1486,7 +1515,8 @@
         "name": "breathless:odium_idle_3",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_idle"
   },
   "odium_spot_1": {
     "sounds": [
@@ -1494,7 +1524,8 @@
         "name": "breathless:odium_spot_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_spot"
   },
   "odium_spot_2": {
     "sounds": [
@@ -1502,7 +1533,8 @@
         "name": "breathless:odium_spot_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_spot"
   },
   "odium_trap_attempt": {
     "sounds": [
@@ -1510,7 +1542,8 @@
         "name": "breathless:odium_trap_attempt",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_trap_attempt"
   },
   "odium_trap_success": {
     "sounds": [
@@ -1518,7 +1551,8 @@
         "name": "breathless:odium_trap_success",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_trapped"
   },
   "odium_trap_fail": {
     "sounds": [
@@ -1526,7 +1560,8 @@
         "name": "breathless:odium_trap_fail",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_trap_fail"
   },
   "odium_trapped": {
     "sounds": [
@@ -1534,7 +1569,8 @@
         "name": "breathless:odium_trapped",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_trapped"
   },
   "odium_escape": {
     "sounds": [
@@ -1542,7 +1578,8 @@
         "name": "breathless:odium_escape",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.odium_escape"
   },
   "ire_idle": {
     "sounds": [
@@ -1550,7 +1587,8 @@
         "name": "breathless:ire_idle",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_idle"
   },
   "ire_hit": {
     "sounds": [
@@ -1558,7 +1596,8 @@
         "name": "breathless:ire_hit",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_hit"
   },
   "ire_ambush": {
     "sounds": [
@@ -1566,7 +1605,8 @@
         "name": "breathless:ire_ambush",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_ambush"
   },
   "ire_reaching": {
     "sounds": [
@@ -1574,7 +1614,8 @@
         "name": "breathless:ire_reaching",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_reaching"
   },
   "ire_pulling": {
     "sounds": [
@@ -1582,7 +1623,8 @@
         "name": "breathless:ire_pulling",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_pulling"
   },
   "ire_trap_attempt": {
     "sounds": [
@@ -1590,7 +1632,8 @@
         "name": "breathless:ire_trap_attempt",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_trap_attempt"
   },
   "ire_trapped": {
     "sounds": [
@@ -1598,7 +1641,8 @@
         "name": "breathless:ire_trapped",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_trapped"
   },
   "ire_escape": {
     "sounds": [
@@ -1606,7 +1650,8 @@
         "name": "breathless:ire_escape",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_escape"
   },
   "ire_attack_1": {
     "sounds": [
@@ -1614,7 +1659,8 @@
         "name": "breathless:ire_attack_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_attack"
   },
   "ire_attack_2": {
     "sounds": [
@@ -1622,7 +1668,8 @@
         "name": "breathless:ire_attack_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.ire_attack"
   },
   "mistake_idle": {
     "sounds": [
@@ -1634,7 +1681,8 @@
         "name": "breathless:mistake_idle_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_idle"
   },
   "mistake_hurt": {
     "sounds": [
@@ -1646,7 +1694,8 @@
         "name": "breathless:mistake_hurt_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_hurt"
   },
   "mistake_death": {
     "sounds": [
@@ -1658,7 +1707,8 @@
         "name": "breathless:mistake_death_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_death"
   },
   "mistake_attack": {
     "sounds": [
@@ -1670,7 +1720,8 @@
         "name": "breathless:mistake_attack_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_attack"
   },
   "mistake_emerge": {
     "sounds": [
@@ -1679,7 +1730,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_emerge"
   },
   "mistake_burrow": {
     "sounds": [
@@ -1687,7 +1739,8 @@
         "name": "breathless:mistake_burrow",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_burrow"
   },
   "mistake_dig_far": {
     "sounds": [
@@ -1695,7 +1748,8 @@
         "name": "breathless:mistake_dig_far",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_dig_far"
   },
   "mistake_dig_closer": {
     "sounds": [
@@ -1703,7 +1757,8 @@
         "name": "breathless:mistake_dig_closer",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_dig_closer"
   },
   "mistake_dig_closest": {
     "sounds": [
@@ -1712,7 +1767,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.mistake_dig_closest"
   },
   "engram_store": {
     "sounds": [
@@ -1721,7 +1777,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.engram_store"
   },
   "engram_withdraw": {
     "sounds": [
@@ -1730,7 +1787,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.engram_withdraw"
   },
   "engram_reject": {
     "sounds": [
@@ -1739,7 +1797,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.engram_reject"
   },
   "sarcophagus_capture": {
     "sounds": [
@@ -1748,7 +1807,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.sarcophagus_capture"
   },
   "sarcophagus_release": {
     "sounds": [
@@ -1757,7 +1817,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.sarcophagus_release"
   },
   "sarcophagus_reject": {
     "sounds": [
@@ -1766,7 +1827,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.sarcophagus_reject"
   },
   "sarcophagus_warning": {
     "sounds": [
@@ -1775,7 +1837,8 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.sarcophagus_warning"
   },
   "sarcophagus_consume": {
     "sounds": [
@@ -1784,6 +1847,7 @@
         "stream": false,
         "volume": 0.8
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.sarcophagus_consume"
   }
 }
