@@ -278,5 +278,7 @@
   "subtitles.breathless.eli_death": "Eli falls",
   "subtitles.breathless.nidus_heartbeat": "Heart beating",
   "death.attack.breathless_mistake": "%1$s was corrected by %2$s",
-  "death.attack.breathless_ire": "%1$s was dragged under by %2$s"
+  "death.attack.breathless_ire": "%1$s was dragged under by %2$s",
+  "death.attack.breathless_spore_burst": "%1$s's lungs were filled with spores.",
+  "subtitles.breathless.vague": "!"
 }

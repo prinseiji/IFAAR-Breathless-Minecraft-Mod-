@@ -286,7 +286,7 @@
         "attenuation_distance": 64
       }
     ],
-    "subtitle": "subtitles.breathless.ethan_wind"
+    "subtitle": "subtitles.breathless.vague"
   },
   "ethan_smash": {
     "sounds": [
@@ -335,7 +335,7 @@
         "attenuation_distance": 32
       }
     ],
-    "subtitle": "subtitles.breathless.combo_warning"
+    "subtitle": "subtitles.breathless.vague"
   },
   "stun_warning": {
     "sounds": [
@@ -345,7 +345,7 @@
         "attenuation_distance": 48
       }
     ],
-    "subtitle": "subtitles.breathless.stun_warning"
+    "subtitle": "subtitles.breathless.vague"
   },
   "ethan_stun": {
     "sounds": [
@@ -402,7 +402,8 @@
         "weight": 1,
         "attenuation_distance": 64
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "ethan_death": {
     "sounds": [
@@ -1310,7 +1311,8 @@
         "name": "breathless:eli_burst_in_p1_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_in_p1_2": {
     "sounds": [
@@ -1318,7 +1320,8 @@
         "name": "breathless:eli_burst_in_p1_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_in_p2_1": {
     "sounds": [
@@ -1326,7 +1329,8 @@
         "name": "breathless:eli_burst_in_p2_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_in_p2_2": {
     "sounds": [
@@ -1334,7 +1338,8 @@
         "name": "breathless:eli_burst_in_p2_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_ex_p1_1": {
     "sounds": [
@@ -1342,7 +1347,8 @@
         "name": "breathless:eli_burst_ex_p1_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_ex_p1_2": {
     "sounds": [
@@ -1350,7 +1356,8 @@
         "name": "breathless:eli_burst_ex_p1_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_ex_p2_1": {
     "sounds": [
@@ -1358,7 +1365,8 @@
         "name": "breathless:eli_burst_ex_p2_1",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_ex_p2_2": {
     "sounds": [
@@ -1366,7 +1374,8 @@
         "name": "breathless:eli_burst_ex_p2_2",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_warning": {
     "sounds": [
@@ -1374,7 +1383,8 @@
         "name": "breathless:eli_burst_warning",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_alert": {
     "sounds": [
@@ -1382,7 +1392,8 @@
         "name": "breathless:eli_burst_alert",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "eli_burst_burnout": {
     "sounds": [
@@ -1390,7 +1401,8 @@
         "name": "breathless:eli_burst_burnout",
         "stream": false
       }
-    ]
+    ],
+    "subtitle": "subtitles.breathless.vague"
   },
   "anathema_idle_1": {
     "sounds": [

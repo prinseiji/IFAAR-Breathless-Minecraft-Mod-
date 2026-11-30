@@ -87,7 +87,7 @@ public final class Hazard {
          if (entity instanceof ServerPlayer player) {
             stopAllSounds(player);
             RUNTIME.remove(player.getUUID());
-            if (source.is(ModDamage.SPORES)) {
+            if (source.is(ModDamage.SPORES) || source.is(ModDamage.SPORE_BURST)) {
                Achievements.award(player, "the_silence");
             } else if (source.is(ModDamage.SEAR)) {
                Achievements.award(player, "error_log");
@@ -281,7 +281,7 @@ public final class Hazard {
                float damage = Tuning.DAMAGE_START + (Tuning.DAMAGE_MAX - Tuning.DAMAGE_START) * ramp;
                Masks.playAt(player, ModSounds.SPORE_DAMAGE, Tuning.DAMAGE_SOUND_VOLUME, 1.0F);
                if (!exempt) {
-                  player.hurtServer(level, ModDamage.spores(level), damage);
+                  player.hurtServer(level, GasClouds.inCloud(level, player.position()) ? ModDamage.sporeBurst(level) : ModDamage.spores(level), damage);
                }
             }
             if (--rt.wheezeTimer <= 0) {

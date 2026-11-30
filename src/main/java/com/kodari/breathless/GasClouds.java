@@ -109,6 +109,21 @@ public final class GasClouds {
       level.playSound(null, centre.x, centre.y, centre.z, ModSounds.ANATHEMA_BURST, SoundSource.HOSTILE, 0.8F, 1.8F);
    }
 
+   /** Whether this spot is inside any live cloud (a Carrion burst or a husk puff). Used to pick the death message. */
+   public static boolean inCloud(ServerLevel level, Vec3 p) {
+      for (Cloud cloud : CLOUDS) {
+         if (cloud.level != level) {
+            continue;
+         }
+         double fade = Math.min(1.0, cloud.life / (cloud.maxLife * 0.2));
+         double radius = cloud.baseRadius * (0.6 + 0.4 * fade);
+         if (inside(cloud, cloud.centre, radius, p.x, p.y, p.z)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private static Vec3 randomInSphere(ServerLevel level, Vec3 c, double r) {
       for (int i = 0; i < 12; i++) {
          double x = level.getRandom().nextDouble() * 2.0 - 1.0;
