@@ -3992,7 +3992,7 @@ public class Stagnated extends Monster {
       if (hit) {
          this.playSound(ModSounds.STAGNATED_HIT, 1.0F, 1.0F);
          if (target instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
-            Hazard.addExposure(player, Tuning.STAGNATED_HIT_EXPOSURE);
+            Hazard.addHit(player, Tuning.STAGNATED_HIT_EXPOSURE);
          }
       }
       return hit;

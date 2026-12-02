@@ -1861,5 +1861,35 @@
       }
     ],
     "subtitle": "subtitles.breathless.sarcophagus_consume"
+  },
+  "everflame_flame": {
+    "subtitle": "subtitles.breathless.everflame_flame",
+    "sounds": [
+      {
+        "name": "breathless:everflame_flame_1",
+        "stream": false,
+        "volume": 0.8
+      },
+      {
+        "name": "breathless:everflame_flame_2",
+        "stream": false,
+        "volume": 0.8
+      },
+      {
+        "name": "breathless:everflame_flame_3",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
+  },
+  "everflame_reduce": {
+    "subtitle": "subtitles.breathless.everflame_reduce",
+    "sounds": [
+      {
+        "name": "breathless:everflame_reduce",
+        "stream": false,
+        "volume": 0.8
+      }
+    ]
   }
 }

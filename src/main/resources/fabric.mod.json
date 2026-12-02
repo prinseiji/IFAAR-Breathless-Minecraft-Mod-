@@ -11,12 +11,14 @@
       "com.kodari.breathless.MistakeInit",
       "com.kodari.breathless.OrganInit",
       "com.kodari.breathless.SarcophagusInit",
-      "com.kodari.breathless.AchievementsExtra"
+      "com.kodari.breathless.AchievementsExtra",
+      "com.kodari.breathless.EverflameInit"
     ],
     "client": [
       "com.kodari.breathless.client.BreathlessClient",
       "com.kodari.breathless.client.MistakeClient",
-      "com.kodari.breathless.client.TagClient"
+      "com.kodari.breathless.client.TagClient",
+      "com.kodari.breathless.client.EverflameClient"
     ]
   },
   "depends": {

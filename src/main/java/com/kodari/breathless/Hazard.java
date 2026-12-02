@@ -38,6 +38,8 @@ public final class Hazard {
    /** Per-player scratch values that do not need to survive a restart. */
    private static final class Rt {
       int antidoteTicks;
+      int flameTimer;
+      float flameDebt;
       int healCooldown;
       int damageTimer;
       int wheezeTimer;
@@ -118,6 +120,23 @@ public final class Hazard {
       setExposure(player, Math.min(100.0F, getExposure(player) + amount));
    }
 
+   /**
+    * Exposure from a hit or a hold. With an Everflame and a working mask it goes into the filters instead of the meter; otherwise it is added as usual.
+    */
+   public static void addHit(ServerPlayer player, float amount) {
+      if (EverflameInit.has(player) && Masks.hasWorkingMask(player)) {
+         Rt rt = RUNTIME.computeIfAbsent(player.getUUID(), k -> new Rt());
+         rt.flameDebt += amount * EverflameInit.FILTER_PER_EXPOSURE;
+         int whole = (int) rt.flameDebt;
+         if (whole > 0) {
+            rt.flameDebt -= whole;
+            Masks.drainFilter(player, whole);
+         }
+         return;
+      }
+      addExposure(player, amount);
+   }
+
    public static void setExposure(ServerPlayer player, float value) {
       player.setAttached(Breathless.EXPOSURE, Math.max(0.0F, Math.min(100.0F, value)));
    }
@@ -167,6 +186,7 @@ public final class Hazard {
       boolean maskOk = Masks.hasWorkingMask(player);
       float start = getExposure(player);
       float exposure = start;
+      boolean flame = EverflameInit.has(player);
 
       tickFiendSounds(player, rt);
 
@@ -228,6 +248,17 @@ public final class Hazard {
          }
       }
 
+      // The Everflame lowers existing exposure a little, now and then.
+      if (flame && !exempt) {
+         if (rt.flameTimer > 0) {
+            rt.flameTimer--;
+         } else if (exposure > 0.0F) {
+            rt.flameTimer = EverflameInit.REDUCE_INTERVAL_TICKS;
+            exposure = Math.max(0.0F, exposure - EverflameInit.REDUCE_AMOUNT);
+            EverflameInit.reduced(player);
+         }
+      }
+
       // 1b) How much sculk the spores can reach around the player (about once a second)
       if (!exempt && underground) {
          if (--rt.sculkTimer <= 0) {
@@ -247,7 +278,7 @@ public final class Hazard {
       }
 
       // 2) Rising (only below Y=0 with no working mask)
-      if (!exempt && underground && !maskOk && exposure < 100.0F) {
+      if (!exempt && underground && !maskOk && !flame && exposure < 100.0F) {
          float rate = 100.0F / (Tuning.FILL_SECONDS * 20.0F);
          if (player.isSprinting() || !player.onGround()) {
             rate *= Tuning.ACTIVE_MULTIPLIER;
@@ -257,7 +288,7 @@ public final class Hazard {
       }
 
       // 3) The filters wear down while the mask is doing its job
-      if (!exempt && underground && maskOk && player.tickCount % Tuning.DRAIN_INTERVAL_TICKS == 0) {
+      if (!exempt && underground && maskOk && !flame && player.tickCount % Tuning.DRAIN_INTERVAL_TICKS == 0) {
          Masks.drainFilter(player, (player.isSprinting() ? Tuning.SPRINT_DRAIN : 1) * Tuning.SCULK_DRAIN[rt.sculkTier]);
          maskOk = Masks.hasWorkingMask(player);
       }

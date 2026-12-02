@@ -2,6 +2,7 @@ package com.kodari.breathless.client;
 
 import com.kodari.breathless.MistakeInit;
 import com.kodari.breathless.EngramItem;
+import com.kodari.breathless.EverflameInit;
 import com.kodari.breathless.OrganInit;
 import com.kodari.breathless.SarcophagusInit;
 import net.minecraft.world.entity.EntityType;
@@ -20,6 +21,20 @@ public class MistakeClient implements ClientModInitializer {
       EntityRendererRegistry.register(MistakeInit.MISTAKE, MistakeRenderer::new);
       // The Aberration's description only shows while Shift is held.
       ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+         if (stack.is(EverflameInit.EVERFLAME)) {
+            int at = Math.min(1, lines.size());
+            net.minecraft.network.chat.Style warm = net.minecraft.network.chat.Style.EMPTY.withColor(0xC9B27A).withItalic(true);
+            lines.add(at++, Component.translatable("breathless.lore.everflame_tagline").withStyle(warm));
+            if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
+               for (int i = 1; i <= 5; i++) {
+                  lines.add(at++, Component.translatable("breathless.lore.everflame_" + i).withStyle(warm));
+               }
+            } else {
+               lines.add(at++, Component.translatable("breathless.tooltip.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
+            }
+            lines.add(at, Component.translatable("breathless.tooltip.everflame_usage").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x9AD9BC)));
+            return;
+         }
          String organ = stack.is(OrganInit.WHITE_MATTER) ? "white_matter" : stack.is(OrganInit.GREY_MATTER) ? "grey_matter"
             : stack.is(OrganInit.SEETHING_FLESH) ? "seething_flesh" : stack.is(OrganInit.ENGRAM) ? "engram"
             : stack.is(SarcophagusInit.RIB) ? "rib" : stack.is(SarcophagusInit.SARCOPHAGUS) ? "sarcophagus" : null;

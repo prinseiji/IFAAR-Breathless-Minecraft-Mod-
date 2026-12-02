@@ -20,12 +20,12 @@ public final class TagSpecs {
    /** Every item that has a tag. */
    public static Item[] items() {
       return new Item[] {ModItems.ELI_SWORD, ModItems.ROTTING_HEART, OrganInit.WHITE_MATTER, OrganInit.GREY_MATTER, OrganInit.SEETHING_FLESH,
-         SarcophagusInit.RIB, OrganInit.ENGRAM, MistakeInit.ABERRATION, SarcophagusInit.SARCOPHAGUS};
+         SarcophagusInit.RIB, OrganInit.ENGRAM, MistakeInit.ABERRATION, SarcophagusInit.SARCOPHAGUS, EverflameInit.EVERFLAME};
    }
 
    /** The colours of this item's tag, or null when it has none. */
    public static int[] colours(Item i) {
-      if (is(i, ModItems.ELI_SWORD)) {
+      if (is(i, ModItems.ELI_SWORD) || is(i, EverflameInit.EVERFLAME)) {
          return RELIC;
       }
       if (is(i, ModItems.ROTTING_HEART) || is(i, OrganInit.WHITE_MATTER) || is(i, OrganInit.GREY_MATTER) || is(i, OrganInit.SEETHING_FLESH) || is(i, SarcophagusInit.RIB)) {

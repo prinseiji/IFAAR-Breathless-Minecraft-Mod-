@@ -368,7 +368,7 @@ public class Ire extends Monster implements StruggleHolder {
       this.held.setDeltaMovement(0.0, Math.min(0.0, this.held.getDeltaMovement().y), 0.0);
       this.held.hurtMarked = true;
       // The exposure fills even with a mask on.
-      Hazard.addExposure(this.held, EXPOSURE_PER_TICK);
+      Hazard.addHit(this.held, EXPOSURE_PER_TICK);
       if (this.stateTicks % 2 == 0) {
          level.sendParticles(ParticleTypes.SCULK_SOUL, this.getX(), this.getY() + 0.8, this.getZ(), 4, 0.6, 0.6, 0.6, 0.06);
          level.sendParticles(ModParticles.SPORE_EYE, this.held.getX(), this.held.getY() + 1.0, this.held.getZ(), 2, 0.5, 0.6, 0.5, 0.03);

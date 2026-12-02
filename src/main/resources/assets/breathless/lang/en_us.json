@@ -320,5 +320,15 @@
   "advancements.breathless.keep_me_on_fire.title": "Keep Me On Fire.",
   "advancements.breathless.keep_me_on_fire.description": "Immolate Elijah, The Zenith. Burn my captor, and set my soul free.",
   "advancements.breathless.howd_you_manage_that.title": "How'd You Manage That?",
-  "advancements.breathless.howd_you_manage_that.description": "Somehow not get caught by the blast. I need to patch that, I think?"
+  "advancements.breathless.howd_you_manage_that.description": "Somehow not get caught by the blast. I need to patch that, I think?",
+  "item.breathless.everflame": "Everflame",
+  "breathless.lore.everflame_tagline": "A stubborn flame.",
+  "breathless.lore.everflame_1": "My soul flies free beyond the zenith, yet my",
+  "breathless.lore.everflame_2": "mark on the world will still be remembered",
+  "breathless.lore.everflame_3": "through my greatness. I'd be a poet if I weren't",
+  "breathless.lore.everflame_4": "playing all the time. Need to pick up a pen",
+  "breathless.lore.everflame_5": "instead of the mouse.",
+  "breathless.tooltip.everflame_usage": "An undying flame that smolders but won't spread harm.",
+  "subtitles.breathless.everflame_flame": "Flame smolders",
+  "subtitles.breathless.everflame_reduce": "Flame eases the spores"
 }
