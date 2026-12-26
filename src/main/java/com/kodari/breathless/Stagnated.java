@@ -201,6 +201,20 @@ public class Stagnated extends Monster {
    private boolean hopDone;
    private int voiceCooldown;
    private int eatTicks;
+   // Rhythm: swing and strafe in a timed pattern (1 = a swing, 0 = a strafe) instead of swinging whenever he can.
+   private int[] rhythm = {1, 1, 0};
+   private int rhythmStep;
+   private int rhythmStrafe;
+   // Food: a pearl away to a safe distance, then a bite of ordinary food. A fixed number per fight.
+   private int foodLeft = Tuning.ELI_FOOD;
+   private int foodCool;
+   private int foodWind = -1;
+   private int foodEat;
+   private net.minecraft.world.phys.Vec3 foodSpot;
+   // Putting himself out: standing still with a bucket while he burns.
+   private int burnTicks;
+   private int outTicks;
+   private int outCool;
    private int applesLeft = Tuning.SWEATY_APPLES;
    private int noTargetTicks;
    private int swordTicks;
@@ -428,7 +442,7 @@ public class Stagnated extends Monster {
          }
          return false;
       }
-      boolean hurt = super.hurtServer(level, source, amount * this.takenMultiplier());
+      boolean hurt = super.hurtServer(level, source, amount * this.takenMultiplier() * (this.sweaty && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) ? Tuning.ELI_FIRE_TAKEN : 1.0F));
       if (this.sweaty && hurt && source.getEntity() instanceof LivingEntity foe && !(foe instanceof Player) && !(foe instanceof Stagnated) && !(foe instanceof Warden)) {
          this.foes.put(foe, this.tickCount);
       }
@@ -578,7 +592,7 @@ public class Stagnated extends Monster {
 
    @Override
    protected boolean isImmobile() {
-      return super.isImmobile() || this.spotTicks > 0 || this.emergeTicks > 0 || this.armoringTicks > 0 || this.shieldTicks > 0 || this.unarmTicks > 0 || this.maceParryTicks >= 0 || this.action != 0 || this.windTicks > 0 || this.diving || this.swapTicks > 0 || this.eatTicks > 0 || this.enrageTicks > 0 || this.hardTicks >= 0 || this.comboWind > 0 || this.parryStagger > 0 || this.xbState != XB_NONE || this.tpWind >= 0 || this.exhaustTicks > 0;
+      return super.isImmobile() || this.spotTicks > 0 || this.emergeTicks > 0 || this.armoringTicks > 0 || this.shieldTicks > 0 || this.unarmTicks > 0 || this.maceParryTicks >= 0 || this.action != 0 || this.windTicks > 0 || this.diving || this.swapTicks > 0 || this.eatTicks > 0 || this.enrageTicks > 0 || this.hardTicks >= 0 || this.comboWind > 0 || this.parryStagger > 0 || this.xbState != XB_NONE || this.tpWind >= 0 || this.exhaustTicks > 0 || this.foodWind >= 0 || this.foodEat > 0 || this.outTicks > 0;
    }
 
    @Override
@@ -1131,7 +1145,7 @@ public class Stagnated extends Monster {
    private boolean tpBusy() {
       return this.spotTicks > 0 || this.emergeTicks > 0 || this.armoringTicks > 0 || this.shieldTicks > 0 || this.unarmTicks > 0 || this.maceParryTicks >= 0
          || this.action != 0 || this.windTicks > 0 || this.diving || this.swapTicks > 0 || this.eatTicks > 0 || this.enrageTicks > 0 || this.hardTicks >= 0
-         || this.comboWind > 0 || this.parryStagger > 0 || this.exhaustTicks > 0;
+         || this.comboWind > 0 || this.parryStagger > 0 || this.exhaustTicks > 0 || this.foodWind >= 0 || this.foodEat > 0 || this.outTicks > 0;
    }
 
    private void firePearlTeleport(ServerLevel level) {
@@ -1721,6 +1735,9 @@ public class Stagnated extends Monster {
          }
          return;
       }
+      if (this.tickDailyLife(level, target)) {
+         return;
+      }
       if (target != null && this.applesLeft > 0 && this.getHealth() <= this.getMaxHealth() * Tuning.SWEATY_EAT_BELOW && this.onGround() && !this.diving
          && this.windTicks <= 0 && this.swapTicks <= 0 && this.spotTicks <= 0 && this.armoringTicks <= 0) {
          if (!this.hopDone && this.distanceTo(target) < Tuning.SWEATY_EAT_SAFE && this.roomAbove(7)) {
@@ -1964,7 +1981,7 @@ public class Stagnated extends Monster {
    /** While his shield is up it has to stay up for a while before he lowers it to swing. */
    @Override
    public boolean isWithinMeleeAttackRange(LivingEntity target) {
-      return !(this.sweaty && ((this.guardUp && this.guardHold > 0) || this.comboWind > 0 || this.xbState != XB_NONE)) && super.isWithinMeleeAttackRange(target);
+      return !(this.sweaty && ((this.guardUp && this.guardHold > 0) || this.comboWind > 0 || this.xbState != XB_NONE || this.rhythmStrafe > 0 || this.outTicks > 0 || this.foodEat > 0 || this.foodWind >= 0)) && super.isWithinMeleeAttackRange(target);
    }
 
    /** The rage parry: he swaps the axe for his sword and holds it up in the blocking pose. */
@@ -2812,7 +2829,11 @@ public class Stagnated extends Monster {
             return false;
          }
          this.combo++;
-         return this.swordHit(level, target, false);
+         boolean swung = this.swordHit(level, target, false);
+         if (swung && this.sweaty) {
+            this.rhythmSwung();
+         }
+         return swung;
       }
       // With the axe in hand, a raised shield gets the clap: wind up, then break it (see shieldStrike).
       if (this.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.STONE_AXE) && target instanceof Player player && player.isBlocking()
@@ -3927,6 +3948,9 @@ public class Stagnated extends Monster {
          this.setDeltaMovement(dx / dl * 0.2, 0.46, dz / dl * 0.2);
          this.critCool = Tuning.SWEATY_CRIT_COOLDOWN;
       }
+      if (this.sweaty && sword && !raging) {
+         this.tickRhythm(target);
+      }
       // Strafing: circling the target while the shield is up.
       if (this.guardUp && target != null && this.onGround() && this.distanceTo(target) < 6.0F) {
          if (--this.strafeTicks <= 0) {
@@ -3963,6 +3987,178 @@ public class Stagnated extends Monster {
             this.startSwap(false);
          }
       }
+   }
+
+   // ---- rhythm, food and fire ----
+
+   private static final int[][] RHYTHMS = {{1, 1, 0}, {0, 1, 0}, {1, 0, 1, 0}, {1, 1, 0, 1, 0}, {0, 1, 1, 0}};
+
+   /** A sword swing landed: the pattern moves on, and a strafe step starts the next time it is one. */
+   private void rhythmSwung() {
+      this.rhythmStep++;
+      this.rhythmNext();
+   }
+
+   private void rhythmNext() {
+      if (this.rhythmStep >= this.rhythm.length) {
+         this.rhythm = RHYTHMS[this.random.nextInt(RHYTHMS.length)];
+         this.rhythmStep = 0;
+      }
+      if (this.rhythm[this.rhythmStep] == 0) {
+         int base = this.isEnraged() || this.hardStage() > 0 ? Tuning.ELI_STRAFE_MIN / 2 : Tuning.ELI_STRAFE_MIN;
+         this.rhythmStrafe = base + this.random.nextInt(Tuning.ELI_STRAFE_RANGE);
+         this.strafeDir = this.random.nextBoolean() ? 1 : -1;
+      }
+   }
+
+   /** The strafe step: he circles the target facing it, and no swing happens until it is over. */
+   private void tickRhythm(LivingEntity target) {
+      if (this.rhythmStrafe <= 0) {
+         if (this.rhythmStep < this.rhythm.length && this.rhythm[this.rhythmStep] == 0) {
+            this.rhythmNext();
+         }
+         return;
+      }
+      this.rhythmStrafe--;
+      if (target == null || !this.onGround()) {
+         return;
+      }
+      this.faceTarget();
+      double dx = target.getX() - this.getX();
+      double dz = target.getZ() - this.getZ();
+      double dl = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
+      // Hold a spacing of about 3 blocks: a step back when close, a step in when far.
+      double radial = dl < 2.4 ? -0.05 : (dl > 3.6 ? 0.05 : 0.0);
+      Vec3 m = this.getDeltaMovement();
+      this.setDeltaMovement(m.x - dz / dl * this.strafeDir * Tuning.SWEATY_STRAFE + dx / dl * radial, m.y, m.z + dx / dl * this.strafeDir * Tuning.SWEATY_STRAFE + dz / dl * radial);
+      if (this.rhythmStrafe == 0) {
+         this.rhythmStep++;
+         this.rhythmNext();
+      }
+   }
+
+   private static final net.minecraft.world.item.Item[] FOODS = {Items.COOKED_BEEF, Items.BREAD, Items.COOKED_PORKCHOP, Items.BAKED_POTATO, Items.COOKED_MUTTON, Items.COOKED_CHICKEN};
+
+   /** Putting himself out and eating. Returns true while he is busy with either. */
+   private boolean tickDailyLife(ServerLevel level, LivingEntity target) {
+      if (this.foodCool > 0) {
+         this.foodCool--;
+      }
+      if (this.outCool > 0) {
+         this.outCool--;
+      }
+      if (this.hardTicks >= 0 || this.enrageTicks > 0) {
+         return false;
+      }
+      // On fire for too long: he stops, takes out a water bucket and puts himself out.
+      if (this.outTicks > 0) {
+         this.faceTarget();
+         this.getNavigation().stop();
+         if (--this.outTicks == 12) {
+            this.clearFire();
+            this.playSound(SoundEvents.BUCKET_EMPTY, 1.0F, 1.0F);
+            this.playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 1.0F);
+            level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+         }
+         if (this.outTicks == 0) {
+            this.holdTemp(null);
+            this.outCool = Tuning.ELI_OUT_COOLDOWN;
+            this.playSound(SoundEvents.BUCKET_FILL, 0.8F, 1.0F);
+         }
+         return true;
+      }
+      if (this.isOnFire() && !this.isInWater()) {
+         this.burnTicks++;
+      } else {
+         this.burnTicks = 0;
+      }
+      if (this.burnTicks >= Tuning.ELI_BURN_LIMIT && this.outCool <= 0 && this.onGround() && !this.diving && this.windTicks <= 0 && this.swapTicks <= 0 && this.comboWind <= 0
+         && this.foodWind < 0 && this.foodEat <= 0 && this.xbState == XB_NONE && this.action == 0) {
+         this.burnTicks = 0;
+         this.outTicks = 22;
+         this.setGuard(false);
+         this.holdTemp(Items.WATER_BUCKET);
+         return true;
+      }
+      // Food: the pearl first.
+      if (this.foodWind >= 0) {
+         this.faceTarget();
+         if (--this.foodWind < 0) {
+            net.minecraft.world.phys.Vec3 spot = this.foodSpot;
+            this.foodSpot = null;
+            if (spot != null && this.spotIsFree(level, spot.x, spot.y, spot.z, true)) {
+               level.sendParticles(ParticleTypes.PORTAL, this.getX(), this.getY() + 1.0, this.getZ(), 50, 0.4, 0.9, 0.4, 0.7);
+               this.playSound(SoundEvents.PLAYER_TELEPORT, 1.2F, 1.0F);
+               if (!this.randomTeleport(spot.x, spot.y, spot.z, false)) {
+                  this.setPos(spot.x, spot.y, spot.z);
+               }
+               this.getNavigation().stop();
+               level.sendParticles(ParticleTypes.PORTAL, this.getX(), this.getY() + 1.0, this.getZ(), 50, 0.4, 0.9, 0.4, 0.7);
+               this.foodLeft--;
+               this.foodEat = Tuning.ELI_FOOD_TICKS;
+               this.holdTemp(FOODS[this.random.nextInt(FOODS.length)]);
+            } else {
+               this.playSound(SoundEvents.FIRE_EXTINGUISH, 1.0F, 1.0F);
+               this.foodCool = 100;
+            }
+         }
+         return true;
+      }
+      if (this.foodEat > 0) {
+         this.faceTarget();
+         this.getNavigation().stop();
+         if (--this.foodEat % 4 == 0) {
+            this.playSound(SoundEvents.GENERIC_EAT.value(), 0.8F, 1.0F);
+         }
+         if (this.foodEat == 0) {
+            this.holdTemp(null);
+            this.ownHealingUntil = this.tickCount + 100;
+            this.heal(Tuning.ELI_FOOD_HEAL);
+            this.foodCool = Tuning.ELI_FOOD_COOLDOWN;
+            this.playSound(SoundEvents.PLAYER_BURP, 0.8F, 1.0F);
+         }
+         return true;
+      }
+      if (this.foodLeft > 0 && this.foodCool <= 0 && target != null && this.getHealth() <= this.getMaxHealth() * Tuning.ELI_FOOD_BELOW && this.onGround() && !this.diving && this.windTicks <= 0
+         && this.swapTicks <= 0 && this.spotTicks <= 0 && this.armoringTicks <= 0 && this.comboWind <= 0 && this.xbState == XB_NONE && this.action == 0 && this.exhaustTicks <= 0) {
+         net.minecraft.world.phys.Vec3 spot = this.pickFoodSpot(level, target);
+         if (spot == null) {
+            this.foodCool = 100;
+            return false;
+         }
+         this.foodSpot = spot;
+         this.foodWind = 12;
+         this.setGuard(false);
+         this.getNavigation().stop();
+         this.playSound(SoundEvents.ENDER_PEARL_THROW, 1.2F, 1.0F);
+         level.broadcastEntityEvent(this, (byte)106);
+         return true;
+      }
+      if (target == null && ++this.foodReset > 200) {
+         this.foodLeft = this.hardStage() > 0 ? Tuning.ELI_FOOD_HARD : Tuning.ELI_FOOD;
+      } else if (target != null) {
+         this.foodReset = 0;
+      }
+      return false;
+   }
+
+   private int foodReset;
+
+   /** Ground 10 to 16 blocks from the target: out of reach for a moment, but not so far he is lost. */
+   private net.minecraft.world.phys.Vec3 pickFoodSpot(ServerLevel level, LivingEntity target) {
+      for (int i = 0; i < 14; i++) {
+         double ang = this.random.nextDouble() * Math.PI * 2.0;
+         double r = Tuning.ELI_FOOD_MIN + this.random.nextDouble() * (Tuning.ELI_FOOD_MAX - Tuning.ELI_FOOD_MIN);
+         double x = target.getX() + Math.cos(ang) * r;
+         double z = target.getZ() + Math.sin(ang) * r;
+         for (int dy = 4; dy >= -5; dy--) {
+            double y = Math.floor(target.getY()) + dy;
+            if (this.spotIsFree(level, x, y, z, true)) {
+               return new net.minecraft.world.phys.Vec3(x, y, z);
+            }
+         }
+      }
+      return null;
    }
 
    /** The clap lands: the hit goes in, and a shield that is still up is knocked down for a few seconds. */

@@ -324,7 +324,7 @@ public final class Tuning {
    public static final int SWEATY_GUARD_HITS = 2;
    public static final int SWEATY_GUARD_WINDOW = 60;
    public static final int SWEATY_GUARD_DROP_TICKS = 12;
-   public static final int SWEATY_GUARD_DISABLE_TICKS = 100;
+   public static final int SWEATY_GUARD_DISABLE_TICKS = 200;
    /** The stun slam hits a wider area than the plain smash. */
    public static final double SWEATY_STUN_RADIUS = 3.0;
    /** Phase two (the "enrage", after the first lethal hit): intro length in ticks (the 5.5 s animation), the health he comes back with (fraction), when the apple is finished and when the netherite goes on. */
@@ -574,4 +574,21 @@ public final class Tuning {
    public static final double EYE_MARK_FORWARD = 0.28;
    public static final double EYE_MARK_SIDE = 0.125;
    public static final double EYE_MARK_UP = 1.73;
+
+   // Elijah: fire hurts him a third as much as it used to; he puts himself out after 3 s of burning.
+   public static final float ELI_FIRE_TAKEN = 0.35F;
+   public static final int ELI_BURN_LIMIT = 60;
+   public static final int ELI_OUT_COOLDOWN = 240;
+   // Rhythm: swing, swing, strafe and so on. A strafe lasts about a second.
+   public static final int ELI_STRAFE_MIN = 16;
+   public static final int ELI_STRAFE_RANGE = 12;
+   // Food: pearl 10 to 16 blocks away, then eat. A fixed number per fight.
+   public static final int ELI_FOOD = 4;
+   public static final int ELI_FOOD_HARD = 3;
+   public static final float ELI_FOOD_BELOW = 0.7F;
+   public static final int ELI_FOOD_TICKS = 40;
+   public static final int ELI_FOOD_COOLDOWN = 400;
+   public static final float ELI_FOOD_HEAL = 8.0F;
+   public static final double ELI_FOOD_MIN = 10.0;
+   public static final double ELI_FOOD_MAX = 16.0;
 }

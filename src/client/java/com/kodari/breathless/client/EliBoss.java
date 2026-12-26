@@ -307,7 +307,7 @@ final class EliBoss {
       }
    }
 
-   /** Phase two: black tendrils fixed at the screen edges and a shadow that pulses slowly. Only the strength changes, nothing moves. */
+   /** Phase two: a shadow along the screen edges that pulses slowly. Only the strength changes, nothing moves. */
    private static void edgeVeins(GuiGraphicsExtractor g) {
       int w = g.guiWidth();
       int h = g.guiHeight();
@@ -321,24 +321,6 @@ final class EliBoss {
          g.fill(0, h - i * 4 - 4, w, h - i * 4, c);
          g.fill(i * 4, 0, i * 4 + 4, h, c);
          g.fill(w - i * 4 - 4, 0, w - i * 4, h, c);
-      }
-      // tendrils: short, thick at the edge and tapering, always the same shape
-      java.util.Random rnd = new java.util.Random(11L);
-      int vein = (Math.round(Math.min(1.0F, a * 1.3F) * 255.0F) << 24);
-      for (int n = 0; n < 28; n++) {
-         int side = n % 4;
-         double px = side == 0 ? rnd.nextInt(w) : (side == 1 ? w : (side == 2 ? rnd.nextInt(w) : 0));
-         double py = side == 0 ? 0 : (side == 1 ? rnd.nextInt(h) : (side == 2 ? h : rnd.nextInt(h)));
-         double ang = Math.atan2(h / 2.0 - py, w / 2.0 - px) + (rnd.nextDouble() - 0.5) * 0.6;
-         double bend = (rnd.nextDouble() - 0.5) * 0.12;
-         int len = 6 + rnd.nextInt(5);
-         for (int s = 0; s < len; s++) {
-            ang += bend;
-            px += Math.cos(ang) * 3.0;
-            py += Math.sin(ang) * 3.0;
-            int thick = Math.max(2, 6 - s * 6 / len);
-            g.fill((int)px - thick / 2, (int)py - thick / 2, (int)px + (thick + 1) / 2, (int)py + (thick + 1) / 2, vein);
-         }
       }
    }
 }

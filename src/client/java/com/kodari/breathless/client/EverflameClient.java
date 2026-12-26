@@ -36,7 +36,8 @@ public class EverflameClient implements ClientModInitializer {
       // A slow breath: one cycle every ~5 seconds.
       double breath = 0.5 + 0.5 * Math.sin(ms / 800.0);
       int alpha = (int) (90 + 115 * breath);
-      int frame = (int) ((ms / 120) % 8);
+      int step = (int) ((ms / 220) % 14);
+      int frame = step < 8 ? step : 14 - step;
       int x = g.guiWidth() / 2 + 98;
       int y = g.guiHeight() - 20;
       g.blit(RenderPipelines.GUI_TEXTURED, FLAME, x, y, 0.0F, (float) (16 * frame), 16, 16, 16, 16, 16, 128, (alpha << 24) | 0xFFFFFF);

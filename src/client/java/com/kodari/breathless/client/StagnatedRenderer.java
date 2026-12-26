@@ -118,6 +118,12 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
       state.shieldHit = entity.shieldHitClock >= 0 ? (entity.shieldHitClock + partialTick) / 20.0F : -1.0F;
       state.guard = entity.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD);
       state.elijah = entity.isElijah();
+      net.minecraft.world.phys.Vec3 vel = entity.getDeltaMovement();
+      net.minecraft.world.phys.Vec3 look = entity.getViewVector(partialTick);
+      state.inWater = entity.isInWater();
+      state.swimming = entity.isSwimming();
+      state.falling = !entity.onGround() && !entity.isInWater() && vel.y < -0.25;
+      state.backwards = vel.x * vel.x + vel.z * vel.z > 0.0004 && vel.x * look.x + vel.z * look.z < -0.2 * Math.sqrt(vel.x * vel.x + vel.z * vel.z) * Math.sqrt(look.x * look.x + look.z * look.z);
       state.raging = entity.isRaging();
       state.swordBlock = entity.isParrying();
       state.xbKind = entity.xbKind;

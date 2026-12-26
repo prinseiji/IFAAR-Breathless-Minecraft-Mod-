@@ -197,7 +197,7 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
             case 6 -> this.apply(StagnatedAnims.XB_SHOOT_AIR, state.xbTime);
             case 7 -> this.apply(StagnatedAnims.XB_BARRAGE, state.xbTime);
             case 8 -> this.apply(StagnatedAnims.XB_BARRAGE_AIR, state.xbTime);
-            case 9 -> this.apply(StagnatedAnims.PARRY, state.xbTime);
+            case 9 -> this.apply(state.elijah ? EliAnims.PARRY : StagnatedAnims.PARRY, state.elijah ? state.xbTime * (EliAnims.PARRY.length() / 0.45F) : state.xbTime);
             case 10 -> this.apply(StagnatedAnims.PARRY_KNOCKBACK, state.xbTime);
             case 11 -> this.apply(StagnatedAnims.PARRY_POSE, 0.0F);
             case 12 -> this.apply(StagnatedAnims.STAB_TRANSFORM, state.xbTime);
@@ -222,6 +222,8 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
          this.apply(StagnatedAnims.WINDBURST, state.wind);
       } else if (state.flying) {
          this.apply(StagnatedAnims.AIRBORNE, 0.0F);
+      } else if (state.elijah && state.falling && state.hurt < 0.0F) {
+         this.apply(EliAnims.FALL, time);
       } else if (state.shieldDis >= 0.0F) {
          this.apply(StagnatedAnims.SHIELD_DISABLED, state.shieldDis);
       } else if (state.shield >= 0.0F) {
@@ -229,11 +231,15 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
       } else if (state.armoring >= 0.0F) {
          this.apply(StagnatedAnims.ARMORING, state.armoring);
       } else if (state.mining >= 0.0F) {
-         this.apply(StagnatedAnims.BREAKING_BLOCK, state.mining);
+         this.apply(state.elijah ? EliAnims.PICKAXE : StagnatedAnims.BREAKING_BLOCK, state.mining);
       } else if (state.placing >= 0.0F) {
          this.apply(StagnatedAnims.PLACE, state.placing);
       } else if (state.hurt >= 0.0F) {
-         this.apply(StagnatedAnims.HURT, state.hurt * StagnatedAnims.HURT.length());
+         if (state.elijah) {
+            this.apply(EliAnims.HIT, state.hurt * 0.5F);
+         } else {
+            this.apply(StagnatedAnims.HURT, state.hurt * StagnatedAnims.HURT.length());
+         }
       } else if (state.attack > 0.0F) {
          this.apply(StagnatedAnims.CHASE_HIT, state.attack * StagnatedAnims.CHASE_HIT.length());
       } else if (state.unarm >= 0.0F) {
@@ -242,6 +248,19 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
          this.apply(StagnatedAnims.SPOT_ARMED, state.spotArmed);
       } else if (state.spot >= 0.0F) {
          this.apply(state.elijah ? StagnatedAnims.ELIJAH_SPOT : StagnatedAnims.SPOT, state.spot);
+      } else if (state.elijah) {
+         boolean moving = state.walkAnimationSpeed > 0.04F;
+         if (state.inWater && moving) {
+            this.apply(state.swimming ? EliAnims.SWIM : EliAnims.WATER_FORWARD, time);
+         } else if (state.backwards && moving) {
+            this.apply(EliAnims.WALK_BACK, time);
+         } else if (moving && state.aggressive && state.walkAnimationSpeed > 0.5F) {
+            this.apply(EliAnims.RUN, time);
+         } else if (moving) {
+            this.apply(EliAnims.WALK, time * Math.max(0.8F, Math.min(1.4F, state.walkAnimationSpeed * 2.0F)));
+         } else {
+            this.apply(EliAnims.IDLE, time);
+         }
       } else if (state.aggressive) {
          this.apply(StagnatedAnims.CHASE, time);
       } else if (state.walkAnimationSpeed > 0.04F) {

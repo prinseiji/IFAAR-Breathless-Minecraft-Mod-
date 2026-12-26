@@ -35,6 +35,11 @@ public class StagnatedRenderState extends ArmedEntityRenderState {
    public boolean guard;
    /** Elijah: own skin, no body strips, own spot pose. */
    public boolean elijah;
+   /** Elijah's locomotion: in water, swimming, falling, walking backwards (strafing). */
+   public boolean inWater;
+   public boolean swimming;
+   public boolean falling;
+   public boolean backwards;
    public boolean raging;
    public boolean swordBlock;
    public int xbKind = -1;

@@ -339,6 +339,9 @@ public class Mistake extends Monster {
          if (level.isLoaded(BlockPos.containing(nx, ny, nz))) {
             this.setPos(nx, ny, nz);
          }
+         if (this.tickCount % 2 == 0) {
+            this.trailParticles(level, quarry);
+         }
          if (--this.digSoundTicks <= 0) {
             SoundEvent sound = dist > 24.0 ? MistakeSounds.DIG_FAR : dist > 16.0 ? MistakeSounds.DIG_CLOSER : MistakeSounds.DIG_CLOSEST;
             float volume = dist > 24.0 ? 1.0F : 1.4F;
@@ -427,6 +430,23 @@ public class Mistake extends Monster {
       if (this.stateTicks >= ATTACK_TICKS) {
          this.cooldown = ATTACK_COOLDOWN;
          this.setState(HUNT);
+      }
+   }
+
+   /** Dirt thrown up on the surface above it while it digs towards you, so you can see where it is heading. */
+   private void trailParticles(ServerLevel level, ServerPlayer quarry) {
+      BlockPos p = BlockPos.containing(this.getX(), quarry.getY() + 1.0, this.getZ());
+      for (int i = 0; i < 8; i++) {
+         BlockState st = level.getBlockState(p);
+         if (!st.isAir() && st.getFluidState().isEmpty()) {
+            double top = p.getY() + 1.0;
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), this.getX(), top + 0.1, this.getZ(), 6, 0.45, 0.05, 0.45, 0.06);
+            if (this.random.nextInt(4) == 0) {
+               level.sendParticles(ParticleTypes.SCULK_SOUL, this.getX(), top + 0.2, this.getZ(), 1, 0.3, 0.1, 0.3, 0.02);
+            }
+            return;
+         }
+         p = p.below();
       }
    }
 
