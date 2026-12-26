@@ -59,6 +59,7 @@ public class Stagnated extends Monster {
    /** Synced so clients draw Elijah's own skin and spot pose. */
    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> RAGING = net.minecraft.network.syncher.SynchedEntityData.defineId(Stagnated.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> PARRYING = net.minecraft.network.syncher.SynchedEntityData.defineId(Stagnated.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+   private static final net.minecraft.network.syncher.EntityDataAccessor<String> PREVIEW = net.minecraft.network.syncher.SynchedEntityData.defineId(Stagnated.class, net.minecraft.network.syncher.EntityDataSerializers.STRING);
    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> ELIJAH = net.minecraft.network.syncher.SynchedEntityData.defineId(Stagnated.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
    /** Server-side: ticks left of the enrage intro (invulnerable and busy until then). Client-side clock for the animation, -1 when not playing. */
    private int enrageTicks;
@@ -301,8 +302,18 @@ public class Stagnated extends Monster {
       builder.define(ENRAGED, false);
       builder.define(HARD_STAGE, 0);
       builder.define(ELIJAH, false);
+      builder.define(PREVIEW, "");
       builder.define(RAGING, false);
       builder.define(PARRYING, false);
+   }
+
+   /** The clip a preview dummy plays on a loop (empty = normal behavior). Set only by /breathless preview. */
+   public String previewName() {
+      return this.entityData.get(PREVIEW);
+   }
+
+   public void setPreview(String name) {
+      this.entityData.set(PREVIEW, name);
    }
 
    public boolean isElijah() {

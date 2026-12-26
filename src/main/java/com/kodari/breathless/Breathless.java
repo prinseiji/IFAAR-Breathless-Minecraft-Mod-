@@ -93,6 +93,9 @@ public class Breathless implements ModInitializer {
     *   /breathless lorereset          forget every lore document you read (locks their recipes again)
     *   /breathless fiend              play the F13ND pop-up sequence (no damage, no reset)
     */
+   /** Every clip /breathless preview can play: eli.* are Elijah's own, old.* the original Stagnated set, burst.* the stun burst. */
+   private static final java.util.List<String> PREVIEW_CLIPS = java.util.List.of("eli.IDLE", "eli.WALK", "eli.WALK_BACK", "eli.RUN", "eli.FALL", "eli.WATER_FORWARD", "eli.SWIM", "eli.PICKAXE", "eli.SWING", "eli.PARRY", "eli.HEAVY", "old.WALK", "old.IDLE", "old.CHASE", "old.CHASE_HIT", "old.HURT", "old.ARMORING", "old.SPOT", "old.SPAWN", "old.BREAKING_BLOCK", "old.PLACE", "old.SHIELD_BREAK", "old.UNARM", "old.SPOT_ARMED", "old.MACE_SMASH", "old.WINDBURST", "old.WATER_CLUTCH", "old.AIRBORNE", "old.SHIELD_UP", "old.SHIELD_POSE", "old.SWORD_BLOCK", "old.SHIELD_DISABLED", "old.SHIELD_HIT", "old.ENRAGED", "old.ELIJAH_SPOT", "old.XB_RELOAD_FAST", "old.XB_RELOAD", "old.XB_RELOAD_AIR", "old.XB_RELOAD_FAST_AIR", "old.XB_AIM", "old.XB_SHOOT", "old.XB_SHOOT_AIR", "old.XB_BARRAGE", "old.XB_BARRAGE_AIR", "old.PARRY", "old.PARRY_POSE", "old.PARRY_KNOCKBACK", "old.STAB_TRANSFORM", "old.ADRENALINE", "burst.BURST_IMPENDING", "burst.BURNOUT", "burst.BURNOUT_HOLD", "burst.BURNOUT_RECOVERY");
+
    private static void registerCommands() {
       CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> dispatcher.register(
          Commands.literal("breathless")
@@ -163,6 +166,46 @@ public class Breathless implements ModInitializer {
                context.getSource().sendSuccess(() -> Component.literal("Forgot all lore documents (the recipes are locked again, and the documents can be read as new)."), false);
                return 1;
             }))
+            .then(Commands.literal("preview")
+               .then(Commands.literal("spawn").executes(context -> {
+                  ServerPlayer player = context.getSource().getPlayerOrException();
+                  var level = (net.minecraft.server.level.ServerLevel)player.level();
+                  Stagnated dummy = ModEntities.STAGNATED.spawn(level, player.blockPosition().relative(player.getDirection(), 4), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                  if (dummy == null) {
+                     return 0;
+                  }
+                  dummy.makeSweaty();
+                  dummy.setNoAi(true);
+                  dummy.setInvulnerable(true);
+                  dummy.setSilent(true);
+                  dummy.setPersistenceRequired();
+                  dummy.setPreview("eli.IDLE");
+                  context.getSource().sendSuccess(() -> Component.literal("Spawned a preview dummy. Use /breathless preview <clip> (tab to list), /breathless preview off, /breathless preview remove."), false);
+                  return 1;
+               }))
+               .then(Commands.literal("remove").executes(context -> {
+                  ServerPlayer player = context.getSource().getPlayerOrException();
+                  var list = ((net.minecraft.server.level.ServerLevel)player.level()).getEntitiesOfClass(Stagnated.class, player.getBoundingBox().inflate(32.0), s -> !s.previewName().isEmpty());
+                  list.forEach(s -> s.discard());
+                  context.getSource().sendSuccess(() -> Component.literal("Removed " + list.size() + " preview dummies."), false);
+                  return list.size();
+               }))
+               .then(Commands.literal("off").executes(context -> {
+                  ServerPlayer player = context.getSource().getPlayerOrException();
+                  var list = ((net.minecraft.server.level.ServerLevel)player.level()).getEntitiesOfClass(Stagnated.class, player.getBoundingBox().inflate(32.0), s -> s.isNoAi());
+                  list.forEach(s -> s.setPreview(""));
+                  return list.size();
+               }))
+               .then(Commands.argument("clip", com.mojang.brigadier.arguments.StringArgumentType.word())
+                  .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(PREVIEW_CLIPS, builder))
+                  .executes(context -> {
+                     ServerPlayer player = context.getSource().getPlayerOrException();
+                     String clip = com.mojang.brigadier.arguments.StringArgumentType.getString(context, "clip");
+                     var list = ((net.minecraft.server.level.ServerLevel)player.level()).getEntitiesOfClass(Stagnated.class, player.getBoundingBox().inflate(32.0), s -> s.isNoAi());
+                     list.forEach(s -> s.setPreview(clip));
+                     context.getSource().sendSuccess(() -> Component.literal("Playing " + clip + " on " + list.size() + " dummies (loops)."), false);
+                     return list.size();
+                  })))
             .then(Commands.literal("fiend").executes(context -> {
                Hazard.testFiend(context.getSource().getPlayerOrException());
                context.getSource().sendSuccess(() -> Component.literal("F13ND sequence started (test)."), false);

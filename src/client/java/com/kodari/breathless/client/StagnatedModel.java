@@ -183,6 +183,15 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
          this.body.getChild("strips").visible = !state.elijah;
       }
       float time = state.ageInTicks / 20.0F;
+      if (!state.preview.isEmpty()) {
+         StagnatedAnims.Clip shown = EliPreview.find(state.preview);
+         if (shown != null) {
+            // Looping clips loop; the others replay after a short pause so they can be watched again and again.
+            float t = shown.loop() ? state.previewTime : state.previewTime % (shown.length() + 0.8F);
+            this.apply(shown, t);
+            return;
+         }
+      }
       if (state.emerge >= 0.0F) {
          this.apply(StagnatedAnims.SPAWN, state.emerge);
       } else if (state.enrage >= 0.0F) {

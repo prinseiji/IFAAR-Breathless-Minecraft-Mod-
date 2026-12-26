@@ -35,6 +35,9 @@ public class StagnatedRenderState extends ArmedEntityRenderState {
    public boolean guard;
    /** Elijah: own skin, no body strips, own spot pose. */
    public boolean elijah;
+   /** Preview dummy (/breathless preview): the clip it loops, and the time. */
+   public String preview = "";
+   public float previewTime;
    /** Elijah's locomotion: in water, swimming, falling, walking backwards (strafing). */
    public boolean inWater;
    public boolean swimming;

@@ -85,7 +85,7 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
          }
          held = pearl;
       }
-      if (entity.isElijah() && entity.xbKind == 17) {
+      if (entity.isElijah() && (entity.xbKind == 17 || entity.previewName().equals("eli.HEAVY"))) {
          // The heavy swing is done with an axe.
          if (heavyAxe == null) {
             heavyAxe = new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE);
@@ -127,6 +127,8 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
       state.shieldHit = entity.shieldHitClock >= 0 ? (entity.shieldHitClock + partialTick) / 20.0F : -1.0F;
       state.guard = entity.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD);
       state.elijah = entity.isElijah();
+      state.preview = entity.previewName();
+      state.previewTime = (entity.tickCount + partialTick) / 20.0F;
       net.minecraft.world.phys.Vec3 vel = entity.getDeltaMovement();
       net.minecraft.world.phys.Vec3 look = entity.getViewVector(partialTick);
       state.inWater = entity.isInWater();
