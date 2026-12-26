@@ -592,4 +592,10 @@ public final class Tuning {
    public static final float ELI_FOOD_HEAL = 8.0F;
    public static final double ELI_FOOD_MIN = 10.0;
    public static final double ELI_FOOD_MAX = 16.0;
+
+   // The heavy swing never takes less than this share of its raw damage, however good the armor (light armor is unaffected).
+   public static final double HEAVY_ARMOR_FLOOR = 0.55;
+   // Wind-charge hops: gravity is 60% stronger while he is up, and the launch is sped up by the square root of that so the height stays the same.
+   public static final double DIVE_GRAVITY_EXTRA = 0.6;
+   public static final double DIVE_SPEED_K = 1.265;
 }

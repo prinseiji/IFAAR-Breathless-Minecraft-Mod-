@@ -600,6 +600,9 @@ public class Stagnated extends Monster {
    @Override
    public void aiStep() {
       super.aiStep();
+      if (this.sweaty && !this.level().isClientSide()) {
+         this.diveGravity();
+      }
       if (this.swordSince < 200) {
          this.swordSince++;
       }
@@ -906,6 +909,51 @@ public class Stagnated extends Monster {
          }
       }
       return (float)(((lo + hi) / 2.0) / mult);
+   }
+
+   /**
+    * The heavy swing's floor: whatever armor the victim wears, it takes at least `share` of what the hit would do with no armor at all.
+    * Light armor is unaffected (armor takes off less than the floor allows anyway), and full netherite stops feeling like a slap. Returns the raw damage to send.
+    */
+   private static float armorFloor(ServerLevel level, LivingEntity victim, float damage, double share) {
+      double armor = victim.getAttributeValue(Attributes.ARMOR);
+      if (armor <= 0.0) {
+         return damage;
+      }
+      double toughness = victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+      double mult = level.getDifficulty() == net.minecraft.world.Difficulty.HARD ? 1.5 : 1.0;
+      double y = damage * mult;
+      double now = y * (1.0 - Math.min(20.0, Math.max(armor / 5.0, armor - y / (2.0 + toughness / 4.0))) / 25.0);
+      double target = y * share;
+      if (now >= target) {
+         return damage;
+      }
+      double lo = y;
+      double hi = y * 8.0;
+      for (int i = 0; i < 30; i++) {
+         double mid = (lo + hi) / 2.0;
+         double taken = mid * (1.0 - Math.min(20.0, Math.max(armor / 5.0, armor - mid / (2.0 + toughness / 4.0))) / 25.0);
+         if (taken < target) {
+            lo = mid;
+         } else {
+            hi = mid;
+         }
+      }
+      return (float)(((lo + hi) / 2.0) / mult);
+   }
+
+   /** A stronger pull of gravity while he is up on a wind-charge hop, so the rise and the fall read as a launch and a drop and not a float. */
+   private void diveGravity() {
+      AttributeInstance gravity = this.getAttribute(Attributes.GRAVITY);
+      if (gravity == null) {
+         return;
+      }
+      Identifier id = Breathless.id("dive_gravity");
+      if (this.diving && !this.isInWater()) {
+         gravity.addOrUpdateTransientModifier(new AttributeModifier(id, Tuning.DIVE_GRAVITY_EXTRA, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      } else {
+         gravity.removeModifier(id);
+      }
    }
 
    /** An armor piece with Protection II (Tuning.SWEATY_PROTECTION). */
@@ -2128,10 +2176,11 @@ public class Stagnated extends Monster {
          dz = -dz;
       }
       double dist = Math.sqrt(dx * dx + dz * dz);
-      double speed = this.fleeing ? Tuning.SWEATY_FLEE_SPEED : Math.min(0.9, dist / 9.0);
+      double k = Tuning.DIVE_SPEED_K;
+      double speed = this.fleeing ? Tuning.SWEATY_FLEE_SPEED * k : Math.min(0.9 * k, dist / 9.0 * k);
       double hx = dist > 0.01 ? dx / dist * speed : 0.0;
       double hz = dist > 0.01 ? dz / dist * speed : 0.0;
-      this.setDeltaMovement(hx, this.stunPlan ? Tuning.SWEATY_STUN_LAUNCH_UP : Tuning.SWEATY_LAUNCH_UP, hz);
+      this.setDeltaMovement(hx, (this.stunPlan ? Tuning.SWEATY_STUN_LAUNCH_UP : Tuning.SWEATY_LAUNCH_UP) * k, hz);
       this.fallDistance = 0.0;
       this.playSound(SoundEvents.WIND_CHARGE_BURST.value(), 1.5F, 1.0F);
       ((ServerLevel)this.level()).sendParticles(ParticleTypes.GUST_EMITTER_SMALL, this.getX(), this.getY(), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
@@ -2877,6 +2926,9 @@ public class Stagnated extends Monster {
       // His light hits ignore part of the armor (Tuning.SWORD_ARMOR_IGNORE); the heavy swing does not.
       if (!heavy && target instanceof LivingEntity armored) {
          damage = ignoreArmor(level, armored, damage, Tuning.SWORD_ARMOR_IGNORE);
+      }
+      if (heavy && target instanceof LivingEntity armored) {
+         damage = armorFloor(level, armored, damage, Tuning.HEAVY_ARMOR_FLOOR);
       }
       boolean hit = target.hurtServer(level, ModDamage.ethanSword(level, this), damage * this.hardMult());
       if (hit) {

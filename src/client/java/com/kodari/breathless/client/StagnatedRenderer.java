@@ -27,6 +27,7 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
    }
 
    private static ItemStack parrySword;
+   private static ItemStack heavyAxe;
    /** Placeholder for the adrenaline syringe (no model yet): an end rod. */
    private static ItemStack syringe;
    private static ItemStack swordDown;
@@ -84,7 +85,15 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
          }
          held = pearl;
       }
-      if (macePose && !entity.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD)) {
+      if (entity.isElijah() && entity.xbKind == 17) {
+         // The heavy swing is done with an axe.
+         if (heavyAxe == null) {
+            heavyAxe = new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE);
+         }
+         held = heavyAxe;
+      }
+      boolean rightHanded = entity.isElijah() && (held.is(net.minecraft.tags.ItemTags.SWORDS) || held.is(net.minecraft.tags.ItemTags.AXES));
+      if ((macePose || rightHanded) && !entity.getOffhandItem().is(net.minecraft.world.item.Items.SHIELD)) {
          // The mace parry raises the RIGHT arm, so the sword is in that hand for the whole parry.
          state.rightHandItemStack = held;
          this.itemModelResolver.updateForLiving(state.rightHandItemState, held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
