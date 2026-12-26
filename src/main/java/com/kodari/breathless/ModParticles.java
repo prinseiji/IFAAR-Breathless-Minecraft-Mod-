@@ -35,7 +35,11 @@ public final class ModParticles {
    /** The turning mark in the left eye of Elijah during the stun slam burst (uses the stock star picture). */
    public static SimpleParticleType EYE_MARK;
 
+   /** The big red danger ring of the Hard blast (a sharper, higher resolution picture than the stun mark, drawn by the same particle class). */
+   public static SimpleParticleType BLAST_MARK;
+
    public static void register() {
+      BLAST_MARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("blast_mark"), FabricParticleTypes.simple());
       EYE_MARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("eye_mark"), FabricParticleTypes.simple());
       ERROR_WINDOW = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("error_window"), FabricParticleTypes.simple());
       SPORE_EYE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("spore_eye"), FabricParticleTypes.simple());

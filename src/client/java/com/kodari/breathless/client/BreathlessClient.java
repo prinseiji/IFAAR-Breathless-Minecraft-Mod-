@@ -59,6 +59,8 @@ public class BreathlessClient implements ClientModInitializer {
       ClientTickEvents.START_CLIENT_TICK.register(EliBoss::silenceVanilla);
       ClientTickEvents.END_CLIENT_TICK.register(EliBoss::tick);
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Breathless.id("eli_bar"), EliBoss::render);
+      HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Breathless.id("eli_warn"), EliBoss::renderWarn);
+      com.kodari.breathless.Stagnated.warnHook = e -> EliBoss.warn();
       // The spacebar struggle while an Odium holds you.
       HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Breathless.id("struggle"), SporeHud::renderStruggle);
 
@@ -79,6 +81,7 @@ public class BreathlessClient implements ClientModInitializer {
       ParticleProviderRegistry.getInstance().register(ModParticles.SPORE_EYE_SURGE, EyeParticle.SurgeProvider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.RAGE_RING, RingParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.STUN_MARK, StunMarkParticle.Provider::new);
+      ParticleProviderRegistry.getInstance().register(ModParticles.BLAST_MARK, StunMarkParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.XB_GLINT, GlintParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.STOCK_STAR, StockStarParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.BLOOD_WINGS, WingsParticle.Provider::new);

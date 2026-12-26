@@ -346,7 +346,7 @@ public final class Tuning {
    public static final int SWEATY_GUARD_HOLD_TICKS = 50;
    /** Sword fight: hits before the heavy swing, its wind-up ticks, damage multiplier, knockback, reach. */
    public static final int SWEATY_COMBO_HITS = 2;
-   public static final int SWEATY_COMBO_WIND = 14;
+   public static final int SWEATY_COMBO_WIND = 18;
    public static final float SWEATY_COMBO_DAMAGE = 1.9F;
    /**
     * Sword cooldown, like a vanilla sword (attack speed 1.6 takes 12.5 ticks to recharge). A light hit does 0.2 + 0.8 x charge squared of its damage (vanilla's formula),
@@ -580,8 +580,9 @@ public final class Tuning {
    public static final int ELI_BURN_LIMIT = 60;
    public static final int ELI_OUT_COOLDOWN = 240;
    // Rhythm: swing, swing, strafe and so on. A strafe lasts about a second.
-   public static final int ELI_STRAFE_MIN = 16;
-   public static final int ELI_STRAFE_RANGE = 12;
+   public static final int ELI_STRAFE_MIN = 24;
+   public static final double ELI_STRAFE_SPEED = 0.09;
+   public static final int ELI_STRAFE_RANGE = 16;
    // Food: pearl 10 to 16 blocks away, then eat. A fixed number per fight.
    public static final int ELI_FOOD = 4;
    public static final int ELI_FOOD_HARD = 3;

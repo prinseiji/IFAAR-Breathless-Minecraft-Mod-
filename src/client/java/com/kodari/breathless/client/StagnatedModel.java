@@ -202,6 +202,7 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
             case 11 -> this.apply(StagnatedAnims.PARRY_POSE, 0.0F);
             case 12 -> this.apply(StagnatedAnims.STAB_TRANSFORM, state.xbTime);
             case 13 -> this.apply(StagnatedAnims.ADRENALINE, state.xbTime);
+            case 17 -> this.apply(EliAnims.HEAVY, state.xbTime);
             case 14 -> this.apply(BurstAnims.BURST_IMPENDING, state.xbTime);
             // Burnout (1.5 s), then the held pose until the recovery event comes.
             case 15 -> {
@@ -234,14 +235,15 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
          this.apply(state.elijah ? EliAnims.PICKAXE : StagnatedAnims.BREAKING_BLOCK, state.mining);
       } else if (state.placing >= 0.0F) {
          this.apply(StagnatedAnims.PLACE, state.placing);
-      } else if (state.hurt >= 0.0F) {
-         if (state.elijah) {
-            this.apply(EliAnims.HIT, state.hurt * 0.5F);
-         } else {
-            this.apply(StagnatedAnims.HURT, state.hurt * StagnatedAnims.HURT.length());
-         }
+      } else if (state.hurt >= 0.0F && !state.elijah) {
+         this.apply(StagnatedAnims.HURT, state.hurt * StagnatedAnims.HURT.length());
       } else if (state.attack > 0.0F) {
-         this.apply(StagnatedAnims.CHASE_HIT, state.attack * StagnatedAnims.CHASE_HIT.length());
+         if (state.elijah) {
+            // The sword swing from his right arm: the clip starts a quarter second in (the hit lands the moment the swing starts) and runs out over the swing.
+            this.apply(EliAnims.SWING, 0.25F + state.attack * 0.7F);
+         } else {
+            this.apply(StagnatedAnims.CHASE_HIT, state.attack * StagnatedAnims.CHASE_HIT.length());
+         }
       } else if (state.unarm >= 0.0F) {
          this.apply(StagnatedAnims.UNARM, state.unarm);
       } else if (state.spotArmed >= 0.0F) {

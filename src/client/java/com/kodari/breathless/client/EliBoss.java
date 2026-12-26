@@ -36,11 +36,11 @@ final class EliBoss {
 
    /** Phase three clock: the loading-window picture (542 x 83) drawn at 140 x 21, and its dotted track in drawn pixels. */
    private static final Identifier TIMER_BAR = Breathless.id("textures/gui/hard_timer_bar.png");
-   private static final int TIMER_W = 140;
-   private static final int TIMER_H = 21;
-   private static final int TRACK_X = 16;
-   private static final int TRACK_W = 120;
-   private static final int TRACK_Y = 11;
+   private static final int TIMER_W = 116;
+   private static final int TIMER_H = 18;
+   private static final int TRACK_X = 13;
+   private static final int TRACK_W = 100;
+   private static final int TRACK_Y = 9;
    private static final int TRACK_H = 3;
 
    private static int phase;
@@ -152,6 +152,9 @@ final class EliBoss {
    }
 
    static void tick(Minecraft mc) {
+      if (warnLeft > 0) {
+         warnLeft--;
+      }
       silenceVanilla(mc);
       ticks++;
       p2ticks = phase >= 2 ? p2ticks + 1 : 0;
@@ -305,6 +308,31 @@ final class EliBoss {
          Component number = Component.literal(text).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Breathless.id("vcr"))));
          g.text(mc.font, number, (g.guiWidth() - mc.font.width(number)) / 2, by + TIMER_H + 3, urgent ? 0xFFFFFFFF : 0xFFE02020);
       }
+   }
+
+   /** Ticks left of the red "!" above the hotbar (a heavy hit or a stun slam is coming). */
+   private static int warnLeft;
+
+   static void warn() {
+      warnLeft = 22;
+   }
+
+   /** The big red "!" in the VCR font above the hotbar. It does not flash: it stays solid and fades out at the end. */
+   static void renderWarn(GuiGraphicsExtractor g, DeltaTracker tracker) {
+      if (warnLeft <= 0) {
+         return;
+      }
+      Minecraft mc = Minecraft.getInstance();
+      int al = Math.round(255.0F * Math.min(1.0F, warnLeft / 6.0F));
+      Component bang = Component.literal("!").withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Breathless.id("vcr_big"))));
+      float k = 5.0F;
+      float x = g.guiWidth() / 2.0F - mc.font.width(bang) * k / 2.0F;
+      float y = g.guiHeight() - 40.0F - 9.0F * k;
+      g.pose().pushMatrix();
+      g.pose().translate(x, y);
+      g.pose().scale(k, k);
+      g.text(mc.font, bang, 0, 0, (al << 24) | 0xE01818);
+      g.pose().popMatrix();
    }
 
    /** Phase two: a shadow along the screen edges that pulses slowly. Only the strength changes, nothing moves. */

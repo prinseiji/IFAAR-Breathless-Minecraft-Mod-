@@ -201,6 +201,8 @@ public class Stagnated extends Monster {
    private boolean hopDone;
    private int voiceCooldown;
    private int eatTicks;
+   /** Set by the client: a red "!" on the HUD whenever a heavy hit or stun slam is coming. */
+   public static java.util.function.Consumer<Stagnated> warnHook;
    // Rhythm: swing and strafe in a timed pattern (1 = a swing, 0 = a strafe) instead of swinging whenever he can.
    private int[] rhythm = {1, 1, 0};
    private int rhythmStep;
@@ -702,6 +704,7 @@ public class Stagnated extends Monster {
                case 9, 10 -> Tuning.MACE_PARRY_ANIM_TICKS;
                case 12 -> Tuning.HARD_STAB_TICKS;
                case 13 -> Tuning.HARD_ADRENALINE_TICKS;
+               case 17 -> 31;
                default -> 100000;
             };
             if (this.xbClock > len) {
@@ -1515,7 +1518,7 @@ public class Stagnated extends Monster {
          for (net.minecraft.server.level.ServerPlayer sp : level.players()) {
             if (sp.distanceToSqr(this) < reach * reach) {
                // overrideLimiter = true: without it a player more than 32 blocks from the middle never gets the particle, so the ring vanished at its edge.
-               level.sendParticles(sp, ModParticles.STUN_MARK, true, false, this.getX(), this.getY() + 0.1, this.getZ(), 0, Tuning.HARD_NUKE_RADIUS * 1.7, 0.0, 0.0, 1.0);
+               level.sendParticles(sp, ModParticles.BLAST_MARK, true, false, this.getX(), this.getY() + 0.1, this.getZ(), 0, Tuning.HARD_NUKE_RADIUS * 1.04, 0.0, 0.0, 1.0);
             }
          }
       }
@@ -2721,6 +2724,10 @@ public class Stagnated extends Monster {
       } else if (event >= 101 && event <= 105) {
          this.xbKind = event - 92;
          this.xbClock = 0;
+      } else if (event == 116) {
+         // The heavy swing: the 1.55 s clip, the hit lands at 0.9 s (see SWEATY_COMBO_WIND).
+         this.xbKind = 17;
+         this.xbClock = 0;
       } else if (event == 106) {
          this.pearlTicks = 14;
       } else if (event >= 107 && event <= 109) {
@@ -2752,6 +2759,9 @@ public class Stagnated extends Monster {
          this.shieldHitClock = 0;
       } else if (event == 81) {
          this.stunning = true;
+         if (warnHook != null && this.isElijah()) {
+            warnHook.accept(this);
+         }
       } else if (event == 80) {
          this.flying = false;
          this.stunning = false;
@@ -3935,7 +3945,7 @@ public class Stagnated extends Monster {
          this.comboWind = Tuning.SWEATY_COMBO_WIND;
          this.getNavigation().stop();
          this.playSound(ModSounds.COMBO_WARNING, 2.5F, 1.0F);
-         level.broadcastEntityEvent(this, (byte)83);
+         level.broadcastEntityEvent(this, (byte)116);
          level.broadcastEntityEvent(this, (byte)81);
          return;
       }
@@ -4030,7 +4040,7 @@ public class Stagnated extends Monster {
       // Hold a spacing of about 3 blocks: a step back when close, a step in when far.
       double radial = dl < 2.4 ? -0.05 : (dl > 3.6 ? 0.05 : 0.0);
       Vec3 m = this.getDeltaMovement();
-      this.setDeltaMovement(m.x - dz / dl * this.strafeDir * Tuning.SWEATY_STRAFE + dx / dl * radial, m.y, m.z + dx / dl * this.strafeDir * Tuning.SWEATY_STRAFE + dz / dl * radial);
+      this.setDeltaMovement(m.x - dz / dl * this.strafeDir * Tuning.ELI_STRAFE_SPEED + dx / dl * radial, m.y, m.z + dx / dl * this.strafeDir * Tuning.ELI_STRAFE_SPEED + dz / dl * radial);
       if (this.rhythmStrafe == 0) {
          this.rhythmStep++;
          this.rhythmNext();
