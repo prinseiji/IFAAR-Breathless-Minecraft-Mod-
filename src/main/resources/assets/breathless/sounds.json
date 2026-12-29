@@ -1891,5 +1891,39 @@
         "volume": 0.8
       }
     ]
+  },
+  "eli_standoff_p1_1": {
+    "sounds": [
+      {
+        "name": "breathless:eli_standoff_p1_1",
+        "stream": false
+      }
+    ]
+  },
+  "eli_standoff_p2_1": {
+    "sounds": [
+      {
+        "name": "breathless:eli_standoff_p2_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.breathless.vague"
+  },
+  "eli_standoff_p1_2": {
+    "sounds": [
+      {
+        "name": "breathless:eli_standoff_p1_2",
+        "stream": false
+      }
+    ]
+  },
+  "eli_standoff_p2_2": {
+    "sounds": [
+      {
+        "name": "breathless:eli_standoff_p2_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.breathless.vague"
   }
 }

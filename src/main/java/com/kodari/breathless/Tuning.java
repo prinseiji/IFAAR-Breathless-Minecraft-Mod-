@@ -598,4 +598,15 @@ public final class Tuning {
    // Wind-charge hops: gravity is 60% stronger while he is up, and the launch is sped up by the square root of that so the height stays the same.
    public static final double DIVE_GRAVITY_EXTRA = 0.6;
    public static final double DIVE_SPEED_K = 1.265;
+
+   // The standoff after a heavy swing: he circles you without swinging (a rest, a moment to eat) before the next pattern.
+   public static final int ELI_STANDOFF_DELAY = 8;
+   public static final int ELI_STANDOFF_P1_MIN = 50;
+   public static final int ELI_STANDOFF_P1_RANGE = 30;
+   public static final int ELI_STANDOFF_P2_MIN = 30;
+   public static final int ELI_STANDOFF_P2_RANGE = 20;
+   public static final double ELI_STANDOFF_DIST = 4.5;
+   public static final int ELI_STANDOFF_VOICE_GAP = 400;
+   // A heavy swing breaks a raised shield for this long (vanilla axes: 100).
+   public static final int ELI_HEAVY_SHIELD_TICKS = 60;
 }

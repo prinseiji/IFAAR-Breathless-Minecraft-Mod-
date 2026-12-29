@@ -208,6 +208,14 @@ public class Stagnated extends Monster {
    private int[] rhythm = {1, 1, 0};
    private int rhythmStep;
    private int rhythmStrafe;
+   /** The pattern is done: the next swing is the telegraphed heavy one. */
+   private boolean heavyDue;
+   /** The standoff after a heavy swing: ticks left, ticks since it began, and which way he circles. */
+   private int standoff;
+   private int standoffAge;
+   private int standoffDir = 1;
+   private int voiceCool;
+   private static final String[] STANDOFF_TEXT_P2 = {"YOU HAVE NO IDEA HOW GOOD THIS FEELS FOR ME.", "GET BACK UP, I'M NOT DONE WITH YOU."};
    // Food: a pearl away to a safe distance, then a bite of ordinary food. A fixed number per fight.
    private int foodLeft = Tuning.ELI_FOOD;
    private int foodCool;
@@ -456,6 +464,10 @@ public class Stagnated extends Monster {
          return false;
       }
       boolean hurt = super.hurtServer(level, source, amount * this.takenMultiplier() * (this.sweaty && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) ? Tuning.ELI_FIRE_TAKEN : 1.0F));
+      if (hurt && this.standoff > 0 && this.standoffAge >= Tuning.ELI_STANDOFF_DELAY && source.getEntity() instanceof Player) {
+         // The truce is broken: back to the next pattern.
+         this.endStandoff();
+      }
       if (this.sweaty && hurt && source.getEntity() instanceof LivingEntity foe && !(foe instanceof Player) && !(foe instanceof Stagnated) && !(foe instanceof Warden)) {
          this.foes.put(foe, this.tickCount);
       }
@@ -2043,7 +2055,7 @@ public class Stagnated extends Monster {
    /** While his shield is up it has to stay up for a while before he lowers it to swing. */
    @Override
    public boolean isWithinMeleeAttackRange(LivingEntity target) {
-      return !(this.sweaty && ((this.guardUp && this.guardHold > 0) || this.comboWind > 0 || this.xbState != XB_NONE || this.rhythmStrafe > 0 || this.outTicks > 0 || this.foodEat > 0 || this.foodWind >= 0)) && super.isWithinMeleeAttackRange(target);
+      return !(this.sweaty && ((this.guardUp && this.guardHold > 0) || this.comboWind > 0 || this.xbState != XB_NONE || this.rhythmStrafe > 0 || this.standoff > 0 || (this.heavyDue && this.rageTicks <= 0) || this.outTicks > 0 || this.foodEat > 0 || this.foodWind >= 0)) && super.isWithinMeleeAttackRange(target);
    }
 
    /** The rage parry: he swaps the axe for his sword and holds it up in the blocking pose. */
@@ -3988,19 +4000,23 @@ public class Stagnated extends Monster {
             if (target != null && target.isAlive() && this.distanceTo(target) <= Tuning.SWEATY_COMBO_REACH) {
                this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                this.swordHit(level, target, true);
-               if (this.rageTicks > 0 && target instanceof Player blocker && blocker.isBlocking()) {
-                  // The axe breaks a shield that is still up.
-                  blocker.getCooldowns().addCooldown(blocker.getUseItem().copy(), Tuning.STAGNATED_SHIELD_DISABLE_TICKS);
+               if (target instanceof Player blocker && blocker.isBlocking()) {
+                  // The axe breaks a shield that is still up, for a shorter time than a vanilla axe.
+                  blocker.getCooldowns().addCooldown(blocker.getUseItem().copy(), Tuning.ELI_HEAVY_SHIELD_TICKS);
                   blocker.stopUsingItem();
                   this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.0F, 1.0F);
                }
                this.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.8F);
             }
             this.guardDown = Tuning.SWEATY_GUARD_DROP_TICKS;
+            if (this.sweaty && this.rageTicks <= 0) {
+               this.heavyDue = false;
+               this.startStandoff(level);
+            }
          }
          return;
       }
-      if (sword && target != null && this.combo >= Tuning.SWEATY_COMBO_HITS && this.distanceTo(target) < 3.0F && (!this.guardUp || this.guardHold <= 0)) {
+      if (sword && target != null && (this.sweaty && !raging ? this.heavyDue : this.combo >= Tuning.SWEATY_COMBO_HITS) && this.standoff <= 0 && this.distanceTo(target) < 3.0F && (!this.guardUp || this.guardHold <= 0)) {
          if (this.guardUp) {
             this.setGuard(false);
          }
@@ -4013,7 +4029,7 @@ public class Stagnated extends Monster {
          return;
       }
       // Crit hop: a jump toward the target, so the swing on the way down is a crit.
-      if (sword && !raging && !this.guardUp && target != null && this.onGround() && this.critCool <= 0 && this.distanceTo(target) > 2.0F && this.distanceTo(target) < 4.0F
+      if (sword && !raging && this.standoff <= 0 && !this.guardUp && target != null && this.onGround() && this.critCool <= 0 && this.distanceTo(target) > 2.0F && this.distanceTo(target) < 4.0F
          && this.random.nextFloat() < Tuning.SWEATY_CRIT_CHANCE) {
          double dx = target.getX() - this.getX();
          double dz = target.getZ() - this.getZ();
@@ -4074,8 +4090,9 @@ public class Stagnated extends Monster {
 
    private void rhythmNext() {
       if (this.rhythmStep >= this.rhythm.length) {
-         this.rhythm = RHYTHMS[this.random.nextInt(RHYTHMS.length)];
-         this.rhythmStep = 0;
+         // Every pattern ends in the heavy swing, so it is never a surprise.
+         this.heavyDue = true;
+         return;
       }
       if (this.rhythm[this.rhythmStep] == 0) {
          int base = this.isEnraged() || this.hardStage() > 0 ? Tuning.ELI_STRAFE_MIN / 2 : Tuning.ELI_STRAFE_MIN;
@@ -4086,6 +4103,13 @@ public class Stagnated extends Monster {
 
    /** The strafe step: he circles the target facing it, and no swing happens until it is over. */
    private void tickRhythm(LivingEntity target) {
+      if (this.voiceCool > 0) {
+         this.voiceCool--;
+      }
+      if (this.standoff > 0) {
+         this.tickStandoff(target);
+         return;
+      }
       if (this.rhythmStrafe <= 0) {
          if (this.rhythmStep < this.rhythm.length && this.rhythm[this.rhythmStep] == 0) {
             this.rhythmNext();
@@ -4108,6 +4132,59 @@ public class Stagnated extends Monster {
          this.rhythmStep++;
          this.rhythmNext();
       }
+   }
+
+   /** After a heavy swing: he stops attacking and circles for a few seconds. Shorter in phase two. */
+   private void startStandoff(ServerLevel level) {
+      boolean two = this.phaseTwoVoice();
+      this.standoff = (two ? Tuning.ELI_STANDOFF_P2_MIN : Tuning.ELI_STANDOFF_P1_MIN) + this.random.nextInt(two ? Tuning.ELI_STANDOFF_P2_RANGE : Tuning.ELI_STANDOFF_P1_RANGE);
+      this.standoffAge = 0;
+      this.standoffDir = this.random.nextBoolean() ? 1 : -1;
+      this.rhythmStrafe = 0;
+      if (this.voiceCool <= 0 && this.random.nextFloat() < 0.6F) {
+         this.voiceCool = Tuning.ELI_STANDOFF_VOICE_GAP;
+         if (two) {
+            this.hardVoice(level, ModSounds.STANDOFF_P2, STANDOFF_TEXT_P2);
+         } else {
+            this.hardVoice(level, ModSounds.STANDOFF_P1, null);
+         }
+      }
+   }
+
+   private void endStandoff() {
+      this.standoff = 0;
+      this.rhythm = RHYTHMS[this.random.nextInt(RHYTHMS.length)];
+      this.rhythmStep = 0;
+      this.heavyDue = false;
+      this.rhythmNext();
+   }
+
+   /** The standoff: he keeps his eyes on the target and walks around it at a steady distance, no swings. A hit or a rush at him after the first moments ends it. */
+   private void tickStandoff(LivingEntity target) {
+      this.standoffAge++;
+      if (target == null || !target.isAlive()) {
+         this.endStandoff();
+         return;
+      }
+      if (this.standoffAge >= Tuning.ELI_STANDOFF_DELAY && this.distanceTo(target) < 2.2F) {
+         this.endStandoff();
+         return;
+      }
+      if (--this.standoff <= 0) {
+         this.endStandoff();
+         return;
+      }
+      if (!this.onGround()) {
+         return;
+      }
+      this.faceTarget();
+      double dx = target.getX() - this.getX();
+      double dz = target.getZ() - this.getZ();
+      double dl = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
+      double radial = dl < Tuning.ELI_STANDOFF_DIST - 0.8 ? -0.05 : (dl > Tuning.ELI_STANDOFF_DIST + 0.8 ? 0.05 : 0.0);
+      double side = Tuning.ELI_STRAFE_SPEED * 0.7 * this.standoffDir;
+      Vec3 m = this.getDeltaMovement();
+      this.setDeltaMovement(m.x - dz / dl * side + dx / dl * radial, m.y, m.z + dx / dl * side + dz / dl * radial);
    }
 
    private static final net.minecraft.world.item.Item[] FOODS = {Items.COOKED_BEEF, Items.BREAD, Items.COOKED_PORKCHOP, Items.BAKED_POTATO, Items.COOKED_MUTTON, Items.COOKED_CHICKEN};
