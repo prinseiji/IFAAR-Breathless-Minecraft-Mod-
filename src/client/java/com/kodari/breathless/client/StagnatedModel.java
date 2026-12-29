@@ -212,6 +212,7 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
             case 12 -> this.apply(StagnatedAnims.STAB_TRANSFORM, state.xbTime);
             case 13 -> this.apply(StagnatedAnims.ADRENALINE, state.xbTime);
             case 17 -> this.apply(EliAnims.HEAVY, state.xbTime);
+            case 18 -> this.apply(EliAnims.ENRAGE_HIT, state.xbTime);
             case 14 -> this.apply(BurstAnims.BURST_IMPENDING, state.xbTime);
             // Burnout (1.5 s), then the held pose until the recovery event comes.
             case 15 -> {

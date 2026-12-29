@@ -460,7 +460,7 @@ public final class Tuning {
    public static final float STOCK_SLAM_CHANCE = 0.4F;
    public static final double STOCK_SLAM_DIST = 10.0;
    /** Eli's Sword: a block in its first PARRY_TICKS ticks is a full parry; the world then freezes for FREEZE_TICKS (0.5 s). Blocking later takes half the damage. */
-   public static final int PARRY_TICKS = 7;
+   public static final int PARRY_TICKS = 5;
    public static final int PARRY_FREEZE_TICKS = 10;
    public static final double PARRY_KNOCKBACK = 1.2;
    /** Golden apples cleanse the meter gradually: how much and over how many seconds (only while safe: working mask, or above Y=0). */
@@ -609,4 +609,15 @@ public final class Tuning {
    public static final int ELI_STANDOFF_VOICE_GAP = 400;
    // A heavy swing breaks a raised shield for this long (vanilla axes: 100).
    public static final int ELI_HEAVY_SHIELD_TICKS = 60;
+
+   // Parry rework: after a parry the sword needs time to recover (its texture flickers while it does). A late block is still a normal block.
+   public static final int PARRY_COOLDOWN_TICKS = 50;
+   // The parried foe is dragged along the ground (no launch), the parrier slides back a little. Distance is about speed * ticks / 2.
+   public static final double PARRY_SLIDE_SPEED = 0.55;
+   public static final int PARRY_SLIDE_TICKS = 18;
+   public static final double PARRY_RECOIL_SPEED = 0.22;
+   public static final int PARRY_RECOIL_TICKS = 8;
+
+   // The enraged axe swing: wind-up in ticks; the enragehit clip strikes at about 0.7 s.
+   public static final int RAGE_WIND = 14;
 }

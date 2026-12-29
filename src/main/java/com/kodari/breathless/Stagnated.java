@@ -731,6 +731,7 @@ public class Stagnated extends Monster {
                case 12 -> Tuning.HARD_STAB_TICKS;
                case 13 -> Tuning.HARD_ADRENALINE_TICKS;
                case 17 -> 31;
+               case 18 -> 22;
                default -> 100000;
             };
             if (this.xbClock > len) {
@@ -2796,6 +2797,10 @@ public class Stagnated extends Monster {
       } else if (event >= 101 && event <= 105) {
          this.xbKind = event - 92;
          this.xbClock = 0;
+      } else if (event == 117) {
+         // The enraged axe swing: the 1.1 s clip, the hit lands at about 0.7 s (see RAGE_WIND).
+         this.xbKind = 18;
+         this.xbClock = 0;
       } else if (event == 116) {
          // The heavy swing: the 1.55 s clip, the hit lands at 0.9 s (see SWEATY_COMBO_WIND).
          this.xbKind = 17;
@@ -4020,11 +4025,11 @@ public class Stagnated extends Monster {
          if (this.guardUp) {
             this.setGuard(false);
          }
-         this.guardDown = Tuning.SWEATY_COMBO_WIND + Tuning.SWEATY_GUARD_DROP_TICKS;
-         this.comboWind = Tuning.SWEATY_COMBO_WIND;
+         this.guardDown = (raging ? Tuning.RAGE_WIND : Tuning.SWEATY_COMBO_WIND) + Tuning.SWEATY_GUARD_DROP_TICKS;
+         this.comboWind = raging ? Tuning.RAGE_WIND : Tuning.SWEATY_COMBO_WIND;
          this.getNavigation().stop();
          this.playSound(ModSounds.COMBO_WARNING, 2.5F, 1.0F);
-         level.broadcastEntityEvent(this, (byte)116);
+         level.broadcastEntityEvent(this, (byte)(raging ? 117 : 116));
          level.broadcastEntityEvent(this, (byte)81);
          return;
       }

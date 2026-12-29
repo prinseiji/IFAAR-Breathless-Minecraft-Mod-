@@ -85,7 +85,7 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
          }
          held = pearl;
       }
-      if (entity.isElijah() && (entity.xbKind == 17 || entity.previewName().equals("eli.HEAVY"))) {
+      if (entity.isElijah() && (entity.xbKind == 17 || entity.xbKind == 18 || entity.previewName().equals("eli.HEAVY"))) {
          // The heavy swing is done with an axe.
          if (heavyAxe == null) {
             heavyAxe = new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE);
