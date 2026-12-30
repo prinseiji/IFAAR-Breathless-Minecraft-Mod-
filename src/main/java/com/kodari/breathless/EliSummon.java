@@ -100,13 +100,13 @@ public final class EliSummon {
          // Only Eli's Sword parries count toward his rage (never against the stun slam).
          if (entity instanceof net.minecraft.server.level.ServerPlayer blocker && source.getEntity() instanceof Stagnated eli && eli.isSweaty() && !eli.isStunSmash() && !source.is(ModDamage.ELI_BARRAGE) && !source.is(ModDamage.PARRY_REFLECT) && blocker.isBlocking()) {
             int held = blocker.getTicksUsingItem();
-            boolean swordBlock = blocker.getUseItem().is(ModItems.ELI_SWORD) && held <= Tuning.PARRY_TICKS;
+            boolean swordBlock = blocker.getUseItem().is(ModItems.ELI_SWORD) && held <= Tuning.PARRY_TICKS && parryReady(blocker);
             if (swordBlock) {
                eli.onParried(eli.getMainHandItem().is(net.minecraft.world.item.Items.MACE));
             }
          }
          if (entity instanceof net.minecraft.server.level.ServerPlayer player && player.isBlocking() && player.getUseItem().is(ModItems.ELI_SWORD)
-            && player.getTicksUsingItem() <= Tuning.PARRY_TICKS && source.getEntity() != null && !(source.getEntity() instanceof Stagnated st && st.isStunSmash()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+            && player.getTicksUsingItem() <= Tuning.PARRY_TICKS && parryReady(player) && parryable(source) && !(source.getEntity() instanceof Stagnated st && st.isStunSmash()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
             && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)) {
             if (source.getEntity() instanceof Stagnated st && st.isSweaty()) {
                Achievements.award(player, "stop_hitting_yourself");
@@ -115,12 +115,32 @@ public final class EliSummon {
             if (after >= player.getHealth() + player.getAbsorptionAmount()) {
                Achievements.award(player, "plus_parry");
             }
-            parry(player, source.getEntity());
-            AchievementsExtra.parried(player, source.getEntity());
+            parry(player, source);
+            if (source.getEntity() != null) {
+               AchievementsExtra.parried(player, source.getEntity());
+            }
             reflectParried(player, source, amount);
             return false;
          }
          return true;
+      });
+      PARRY_COOLDOWN = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE, Breathless.id("parry_cooldown"),
+         net.minecraft.core.component.DataComponentType.<Integer>builder().networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+         if (PARRY_READY.isEmpty()) {
+            return;
+         }
+         java.util.Iterator<java.util.Map.Entry<java.util.UUID, Long>> it = PARRY_READY.entrySet().iterator();
+         while (it.hasNext()) {
+            java.util.Map.Entry<java.util.UUID, Long> e = it.next();
+            net.minecraft.server.level.ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null) {
+               it.remove();
+            } else if (p.level().getGameTime() >= e.getValue()) {
+               markCooldown(p, false);
+               it.remove();
+            }
+         }
       });
       // Whatever got onto the sword anyway (an older anvil enchant, a command) is taken off again.
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -192,17 +212,85 @@ public final class EliSummon {
       }
    }
 
-   private static void parry(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.Entity attacker) {
+   /** Marks the sword while it recovers from a parry; the item model flickers while it is there. Not saved. */
+   public static net.minecraft.core.component.DataComponentType<Integer> PARRY_COOLDOWN;
+   private static final java.util.Map<java.util.UUID, Long> PARRY_READY = new java.util.HashMap<>();
+
+   private static boolean parryReady(net.minecraft.server.level.ServerPlayer player) {
+      Long at = PARRY_READY.get(player.getUUID());
+      return at == null || player.level().getGameTime() >= at;
+   }
+
+   private static void markCooldown(net.minecraft.server.level.ServerPlayer player, boolean on) {
+      for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+         net.minecraft.world.item.ItemStack stack = player.getInventory().getItem(i);
+         if (stack.is(ModItems.ELI_SWORD)) {
+            if (on) {
+               stack.set(PARRY_COOLDOWN, 1);
+            } else {
+               stack.remove(PARRY_COOLDOWN);
+            }
+         }
+      }
+   }
+
+   /** What can be parried: nearly any blow, burst or fall; not the slow, constant kinds (poison, wither, fire, drowning, cold, hunger and the like). */
+   private static boolean parryable(net.minecraft.world.damagesource.DamageSource source) {
+      return !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !source.is(net.minecraft.tags.DamageTypeTags.IS_DROWNING) && !source.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING)
+         && !source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC) && !source.is(net.minecraft.world.damagesource.DamageTypes.WITHER) && !source.is(net.minecraft.world.damagesource.DamageTypes.STARVE)
+         && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING) && !source.is(net.minecraft.world.damagesource.DamageTypes.DRY_OUT)
+         && !source.is(ModDamage.PARRY_REFLECT);
+   }
+
+   /** A slow drag along the ground: the speed fades out, the height is never raised, and the block under the feet kicks up as it goes. */
+   private static void slide(net.minecraft.world.entity.Entity mover, double dirX, double dirZ, double speed, int ticks, int step, int delay) {
+      later(step == 0 ? delay : 1, () -> {
+         if (!mover.isAlive() || !(mover.level() instanceof ServerLevel level)) {
+            return;
+         }
+         double v = speed * (1.0 - (double)step / ticks);
+         net.minecraft.world.phys.Vec3 m = mover.getDeltaMovement();
+         mover.setDeltaMovement(dirX * v, Math.min(0.0, m.y), dirZ * v);
+         mover.hurtMarked = true;
+         if (mover.onGround()) {
+            BlockState under = level.getBlockState(mover.blockPosition().below());
+            if (!under.isAir()) {
+               level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), mover.getX(), mover.getY() + 0.15, mover.getZ(), 14, 0.35, 0.08, 0.35, 0.09);
+            }
+         }
+         if (step + 1 < ticks) {
+            slide(mover, dirX, dirZ, speed, ticks, step + 1, 0);
+         }
+      });
+   }
+
+   private static void parry(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+      net.minecraft.world.entity.Entity attacker = source.getEntity();
+      PARRY_READY.put(player.getUUID(), player.level().getGameTime() + Tuning.PARRY_COOLDOWN_TICKS);
+      markCooldown(player, true);
       ServerLevel level = (ServerLevel)player.level();
       level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.PARRY, SoundSource.PLAYERS, 1.6F, 1.0F);
       level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY(), player.getZ(), 20, 0.4, 0.3, 0.4, 0.3);
       net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new ParryPayload());
-      if (attacker instanceof LivingEntity victim) {
+      int delay = Tuning.PARRY_FREEZE_TICKS + 1;
+      if (attacker instanceof LivingEntity victim && source.getDirectEntity() == attacker) {
+         // A melee blow: the attacker is dragged away along the ground and the parrier slides back a little.
          double dx = victim.getX() - player.getX();
          double dz = victim.getZ() - player.getZ();
          double dl = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
-         victim.setDeltaMovement(victim.getDeltaMovement().add(dx / dl * Tuning.PARRY_KNOCKBACK, 0.3, dz / dl * Tuning.PARRY_KNOCKBACK));
-         victim.hurtMarked = true;
+         slide(victim, dx / dl, dz / dl, Tuning.PARRY_SLIDE_SPEED, Tuning.PARRY_SLIDE_TICKS, 0, delay);
+         slide(player, -dx / dl, -dz / dl, Tuning.PARRY_RECOIL_SPEED, Tuning.PARRY_RECOIL_TICKS, 0, delay);
+      } else {
+         // A projectile, a blast or a fall: no one to drag, so the parrier skids the way they are facing, with a burst of dust.
+         net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+         double lx = look.x;
+         double lz = look.z;
+         double ll = Math.max(0.01, Math.sqrt(lx * lx + lz * lz));
+         slide(player, -lx / ll, -lz / ll, Tuning.PARRY_RECOIL_SPEED, Tuning.PARRY_RECOIL_TICKS, 0, delay);
+         BlockState under = level.getBlockState(player.blockPosition().below());
+         if (!under.isAir()) {
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), player.getX(), player.getY() + 0.1, player.getZ(), 24, 0.5, 0.1, 0.5, 0.08);
+         }
       }
       player.invulnerableTime = Math.max(player.invulnerableTime, 10);
       net.minecraft.server.ServerTickRateManager rate = level.getServer().tickRateManager();

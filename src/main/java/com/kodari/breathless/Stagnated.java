@@ -4171,7 +4171,8 @@ public class Stagnated extends Monster {
          this.endStandoff();
          return;
       }
-      if (this.standoffAge >= Tuning.ELI_STANDOFF_DELAY && this.distanceTo(target) < 2.2F) {
+      // Rushing him ends it, but only after he has had time to back off to his circling distance.
+      if (this.standoffAge >= 40 && this.distanceTo(target) < 1.8F) {
          this.endStandoff();
          return;
       }
@@ -4186,7 +4187,7 @@ public class Stagnated extends Monster {
       double dx = target.getX() - this.getX();
       double dz = target.getZ() - this.getZ();
       double dl = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
-      double radial = dl < Tuning.ELI_STANDOFF_DIST - 0.8 ? -0.05 : (dl > Tuning.ELI_STANDOFF_DIST + 0.8 ? 0.05 : 0.0);
+      double radial = dl < Tuning.ELI_STANDOFF_DIST - 0.8 ? -0.09 : (dl > Tuning.ELI_STANDOFF_DIST + 0.8 ? 0.06 : 0.0);
       double side = Tuning.ELI_STRAFE_SPEED * 0.7 * this.standoffDir;
       Vec3 m = this.getDeltaMovement();
       this.setDeltaMovement(m.x - dz / dl * side + dx / dl * radial, m.y, m.z + dx / dl * side + dz / dl * radial);
