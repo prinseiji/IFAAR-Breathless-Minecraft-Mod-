@@ -69,7 +69,7 @@ public final class StagnatedSpawner {
          return;
       }
       if (!Masks.isUnderground(player)) {
-         surfaceElijah(player);
+         // Elijah no longer appears on his own: he comes only when summoned (Rotting Heart).
          return;
       }
       if (sculkTier < Tuning.STAGNATED_MIN_TIER && exposure < 100.0F) {

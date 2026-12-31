@@ -596,6 +596,7 @@ public class Stagnated extends Monster {
       output.putBoolean("SweatyEnraged", this.isEnraged());
       output.putBoolean("SweatyHard", this.hardFight);
       output.putBoolean("SweatySummoned", this.summoned);
+      output.putBoolean("EliLegacy", this.legacy);
    }
 
    @Override
@@ -612,6 +613,7 @@ public class Stagnated extends Monster {
       this.hardFight = input.getBooleanOr("SweatyHard", false);
       this.entityData.set(HARD_STAGE, this.hardFight ? (this.isEnraged() ? 3 : 1) : 0);
       this.summoned = input.getBooleanOr("SweatySummoned", false);
+      this.legacy = input.getBooleanOr("EliLegacy", false);
       this.refreshStats();
    }
 
@@ -1020,6 +1022,20 @@ public class Stagnated extends Monster {
       return this.isEnraged() ? (float)Tuning.SWEATY_SMASH_RADIUS : (float)Tuning.SWEATY_STUN_RADIUS;
    }
 
+   /** A phase change or a scene cuts a slam chain short: the chain is cleared whole, so no stray slam without its burnout can follow. */
+   private void cancelBurst(ServerLevel level) {
+      if (!this.burstActive && this.burstLeft <= 0) {
+         return;
+      }
+      this.burstActive = false;
+      this.burstLeft = 0;
+      this.windTotal = Tuning.SWEATY_WIND_TICKS;
+      this.launchAt = Tuning.SWEATY_LAUNCH_AT;
+      this.exhaustTicks = 0;
+      this.exhausted = false;
+      level.broadcastEntityEvent(this, (byte)97);
+   }
+
    /** Phase two. Called when his health would reach zero for the first time (or by /breathless enrage). */
    private void startEnrage(ServerLevel level) {
       this.startEnrage(level, false);
@@ -1028,6 +1044,7 @@ public class Stagnated extends Monster {
    /** hard = the Hard fight's takeover: no golden apple and no animation of its own (the stab scene is already playing), a full health bar, no effects yet. */
    private void startEnrage(ServerLevel level, boolean hard) {
       this.abortCrossbow(level);
+      this.cancelBurst(level);
       this.entityData.set(ENRAGED, true);
       if (hard) {
          this.entityData.set(HARD_STAGE, 3);
@@ -1088,13 +1105,37 @@ public class Stagnated extends Monster {
    public int bossPhase() {
       int stage = this.hardStage();
       if (stage == 0) {
-         return this.isEnraged() ? 2 : 1;
+         return (this.isEnraged() ? 2 : 1) + (this.legacy ? 20 : 0);
       }
       return stage <= 2 ? 11 : (stage <= 4 ? 12 : 13);
    }
 
+   /** Legacy: the old, unnerfed fight. Asked for in chat before the fight really starts (see EliSummon's chat hook). */
+   private boolean legacy;
+
+   public boolean isLegacy() {
+      return this.legacy;
+   }
+
+   /** Called from the chat hook. Only before he has been hurt: while he emerges or in phase one at full health. Returns whether it took. */
+   public boolean askLegacy(ServerLevel level) {
+      if (!this.isElijah() || this.legacy || this.isEnraged() || this.hardStage() != 0 || this.hardFight) {
+         return false;
+      }
+      if (!(this.emergeTicks > 0 || this.getHealth() >= this.getMaxHealth() - 0.01F)) {
+         return false;
+      }
+      this.legacy = true;
+      this.hardChat(level, "You want to see legacy? I'll give you legacy.");
+      this.pingBoss(level, this.bossPhase());
+      return true;
+   }
+
    /** How much harder he hits on Hard (his sword, mace, rockets and barrage). */
    public float hardMult() {
+      if (this.hardStage() == 0 && this.isElijah() && !this.legacy) {
+         return Tuning.ELI_STANDARD_DAMAGE;
+      }
       return switch (this.hardStage()) {
          case 1, 2 -> Tuning.HARD_P1_DAMAGE;
          case 3, 4 -> Tuning.HARD_P2_DAMAGE;
@@ -1252,6 +1293,9 @@ public class Stagnated extends Monster {
          this.setPos(spot.x, spot.y, spot.z);
       }
       this.getNavigation().stop();
+      // No shot straight out of a teleport: he lands, and the crossbow stays down for a moment so you can react.
+      this.xbCool = Math.max(this.xbCool, Tuning.TP_SHOT_GRACE_TICKS);
+      this.xbStockCool = Math.max(this.xbStockCool, Tuning.TP_SHOT_GRACE_TICKS);
       this.stuckTicks = 0;
       this.unreachable = false;
       if (this.tpAir) {
@@ -1425,6 +1469,7 @@ public class Stagnated extends Monster {
    /** Starts a scene: he drops whatever he was doing, cannot be hurt or moved, and the clients play the animation (event, 0 = none). */
    private void hardBegin(ServerLevel level, int stage, int seq, int event) {
       this.abortCrossbow(level);
+      this.cancelBurst(level);
       this.dropGuard();
       this.pickUpWater(level);
       this.holdTemp(null);
@@ -2795,6 +2840,10 @@ public class Stagnated extends Monster {
          this.xbKind = event == 99 ? 7 : 8;
          this.xbClock = 0;
       } else if (event >= 101 && event <= 105) {
+         if (this.isElijah() && (event == 102 || event == 103) && this.xbKind == 9) {
+            // Elijah's parry is one continuous 1.05 s clip (21 ticks): the hold and the knockback are inside it, so nothing restarts.
+            return;
+         }
          this.xbKind = event - 92;
          this.xbClock = 0;
       } else if (event == 117) {

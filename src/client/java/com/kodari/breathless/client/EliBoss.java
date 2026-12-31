@@ -26,6 +26,9 @@ final class EliBoss {
    }
 
    private static final Identifier BAR = Breathless.id("textures/gui/eli_bar.png");
+   private static final Identifier BAR_LEGACY = Breathless.id("textures/gui/eli_bar_legacy.png");
+   /** True when the server says this is the Legacy (unnerfed) fight. */
+   private static boolean legacy;
    private static final int BAR_W = 117;
    private static final int BAR_H = 37;
    /** The hollow rail inside the picture that the health fills (pixels inside the texture). */
@@ -89,6 +92,11 @@ final class EliBoss {
       if (code == 0) {
          fadeOut();
          return;
+      }
+      // +20 marks the Legacy fight.
+      legacy = code >= 20;
+      if (legacy) {
+         code -= 20;
       }
       boolean newHard = code >= 10;
       int newPhase = newHard ? code - 10 : code;
@@ -289,7 +297,13 @@ final class EliBoss {
          int fy = y + RAIL_Y;
          g.fill(fx, fy, fx + fill, fy + RAIL_H, (al << 24) | 0xFFFFFF);
       }
-      g.blit(RenderPipelines.GUI_TEXTURED, BAR, x, y, 0.0F, 0.0F, BAR_W, BAR_H, 233, 73, 233, 73, (al << 24) | 0xFFFFFF);
+      g.blit(RenderPipelines.GUI_TEXTURED, legacy ? BAR_LEGACY : BAR, x, y, 0.0F, 0.0F, BAR_W, BAR_H, 233, 73, 233, 73, (al << 24) | 0xFFFFFF);
+      if (legacy) {
+         // A small pale red tag under the bar, in the VCR font: no flashing, it only fades with the bar.
+         Minecraft lm = Minecraft.getInstance();
+         Component tag = Component.literal("LEGACY").withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Breathless.id("vcr"))));
+         g.text(lm.font, tag, (g.guiWidth() - lm.font.width(tag)) / 2, y + BAR_H + 1, (al << 24) | 0xE86A6A);
+      }
       if (hard && phase == 3 && timer >= 0) {
          // Phase three: the clock, drawn as a loading window that fills up as the time runs out.
          Minecraft mc = Minecraft.getInstance();

@@ -124,6 +124,21 @@ public final class EliSummon {
          }
          return true;
       });
+      // Legacy: typing "give me your best" or anything with "legacy" near Elijah, before the fight is really on, asks for the old, unnerfed fight.
+      net.fabricmc.fabric.api.message.v1.ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
+         String text = message.signedContent().toLowerCase(java.util.Locale.ROOT);
+         if (!text.contains("legacy") && !text.contains("give me your best")) {
+            return;
+         }
+         sender.level().getServer().execute(() -> {
+            ServerLevel level = (ServerLevel)sender.level();
+            for (Stagnated eli : level.getEntitiesOfClass(Stagnated.class, sender.getBoundingBox().inflate(48.0))) {
+               if (eli.askLegacy(level)) {
+                  break;
+               }
+            }
+         });
+      });
       PARRY_COOLDOWN = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE, Breathless.id("parry_cooldown"),
          net.minecraft.core.component.DataComponentType.<Integer>builder().networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -268,6 +283,12 @@ public final class EliSummon {
       net.minecraft.world.entity.Entity attacker = source.getEntity();
       PARRY_READY.put(player.getUUID(), player.level().getGameTime() + Tuning.PARRY_COOLDOWN_TICKS);
       markCooldown(player, true);
+      // The vanilla cooldown too, like a shield: the sword cannot be raised again until it ends.
+      for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+         if (player.getItemInHand(hand).is(ModItems.ELI_SWORD)) {
+            player.getCooldowns().addCooldown(player.getItemInHand(hand), Tuning.PARRY_COOLDOWN_TICKS);
+         }
+      }
       ServerLevel level = (ServerLevel)player.level();
       level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.PARRY, SoundSource.PLAYERS, 1.6F, 1.0F);
       level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY(), player.getZ(), 20, 0.4, 0.3, 0.4, 0.3);

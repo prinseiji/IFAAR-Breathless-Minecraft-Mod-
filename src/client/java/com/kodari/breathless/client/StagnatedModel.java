@@ -206,7 +206,7 @@ public class StagnatedModel extends EntityModel<StagnatedRenderState> implements
             case 6 -> this.apply(StagnatedAnims.XB_SHOOT_AIR, state.xbTime);
             case 7 -> this.apply(StagnatedAnims.XB_BARRAGE, state.xbTime);
             case 8 -> this.apply(StagnatedAnims.XB_BARRAGE_AIR, state.xbTime);
-            case 9 -> this.apply(state.elijah ? EliAnims.PARRY : StagnatedAnims.PARRY, state.elijah ? state.xbTime * (EliAnims.PARRY.length() / 0.45F) : state.xbTime);
+            case 9 -> this.apply(state.elijah ? EliAnims.PARRY : StagnatedAnims.PARRY, state.xbTime);
             case 10 -> this.apply(StagnatedAnims.PARRY_KNOCKBACK, state.xbTime);
             case 11 -> this.apply(StagnatedAnims.PARRY_POSE, 0.0F);
             case 12 -> this.apply(StagnatedAnims.STAB_TRANSFORM, state.xbTime);

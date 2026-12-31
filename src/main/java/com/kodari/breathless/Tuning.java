@@ -440,6 +440,8 @@ public final class Tuning {
    /** A stocking reload: chance per tick (when nothing else is wanted), the pause after one, his short cooldown afterwards, and how close you must get to cancel it. */
    public static final float STOCK_CHANCE = 0.04F;
    public static final int STOCK_COOLDOWN = 20;
+   /** After he teleports, the crossbow stays down this long (2 s) so a point-blank shot cannot come straight out of the pearl. */
+   public static final int TP_SHOT_GRACE_TICKS = 40;
    public static final int STOCK_AFTER_COOLDOWN = 20;
    /** A stun slam that connects with nobody (you dodged it) no longer costs him fall damage. True brings the old behavior back. Plain smashes are unchanged. */
    public static final boolean STUN_WHIFF_FALL_DAMAGE = false;
@@ -577,6 +579,8 @@ public final class Tuning {
 
    // Elijah: fire hurts him a third as much as it used to; he puts himself out after 3 s of burning.
    public static final float ELI_FIRE_TAKEN = 0.35F;
+   /** The standard fight is tuned down so it can be won with ordinary gear and golden apples; Legacy (see Stagnated.legacy) is the old, unnerfed damage (1.0). */
+   public static final float ELI_STANDARD_DAMAGE = 0.75F;
    public static final int ELI_BURN_LIMIT = 60;
    public static final int ELI_OUT_COOLDOWN = 240;
    // Rhythm: swing, swing, strafe and so on. A strafe lasts about a second.
