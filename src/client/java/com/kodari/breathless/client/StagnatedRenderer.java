@@ -54,7 +54,7 @@ public class StagnatedRenderer extends MobRenderer<Stagnated, StagnatedRenderSta
          state.rightHandItemStack = ItemStack.EMPTY;
          state.rightHandItemState.clear();
       }
-      boolean macePose = entity.xbKind >= 9 && entity.xbKind <= 11;
+      boolean macePose = (entity.xbKind >= 9 && entity.xbKind <= 11) || entity.xbKind == 19;
       if (entity.isElijah() && entity.xbKind == 13) {
          if (syringe == null) {
             // END_ROD is only the carrier: the item_model component swaps in the adrenaline shot picture (assets/breathless/items/adrenaline_shot.json).

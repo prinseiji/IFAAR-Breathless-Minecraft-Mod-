@@ -371,6 +371,11 @@ public final class Tuning {
    /** Eli's Sword: bleed length, how often it hurts, damage per hit of it. */
    public static final int HEMORRHAGE_TICKS = 120;
    public static final int HEMORRHAGE_INTERVAL = 20;
+   /** Healing this much at once (not natural regeneration) stops the bleeding. */
+   public static final float HEMORRHAGE_CURE_HEAL = 2.0F;
+   /** Drip chance per tick while bleeding: standing still, plus up to this much more at a full run. */
+   public static final float HEMORRHAGE_DRIP_IDLE = 0.08F;
+   public static final float HEMORRHAGE_DRIP_RUN = 0.6F;
    public static final float HEMORRHAGE_DAMAGE = 1.0F;
    /** Rotting Heart: chance to drop from a Stagnated killed by a player, chance per ancient city chest. */
    public static final float HEART_STAGNATED_DROP = 0.06F;
@@ -578,6 +583,14 @@ public final class Tuning {
    public static final double EYE_MARK_UP = 1.73;
 
    // Elijah: fire hurts him a third as much as it used to; he puts himself out after 3 s of burning.
+   /** Phase two: in place of a heavy swing he sometimes swings Eli's Sword down from overhead (the 'elisword' clip). ELI_RELIC_CHANCE = how often; WIND = ticks to the hit; the 1.3 s clip is sped up so the blade lands right then (0.93 s into it). */
+   public static final float ELI_RELIC_CHANCE = 0.5F;
+   /** Diamond sword damage; shields and sword blocks do not stop it (the shield is disabled for ELI_RELIC_SHIELD_TICKS, 1 s, against 3 s for the axe heavy) and it leaves the victim bleeding (Hemorrhage) until healed. */
+   public static final float ELI_RELIC_DAMAGE = 7.0F;
+   public static final int ELI_RELIC_SHIELD_TICKS = 20;
+   public static final int ELI_RELIC_WIND = 16;
+   public static final float ELI_RELIC_CLIP_SPEED = 0.93F / (ELI_RELIC_WIND / 20.0F);
+   public static final int ELI_RELIC_TOTAL = Math.round(1.3F / ELI_RELIC_CLIP_SPEED * 20.0F);
    public static final float ELI_FIRE_TAKEN = 0.35F;
    /** The standard fight is tuned down so it can be won with ordinary gear and golden apples; Legacy (see Stagnated.legacy) is the old, unnerfed damage (1.0). */
    public static final float ELI_STANDARD_DAMAGE = 0.75F;

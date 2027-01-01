@@ -39,19 +39,49 @@ public final class ModEffects {
    }
 
    /** Bleeding from Eli's Sword: a little damage now and then that ignores armor. */
+   private static final java.util.Map<net.minecraft.world.entity.LivingEntity, Float> LAST_HEALTH = new java.util.WeakHashMap<>();
+
    private static final class Bleed extends MobEffect {
       Bleed() {
          super(MobEffectCategory.HARMFUL, 0x8E0F18);
       }
 
+      // Ticks every tick now: the drips need it. The damage itself still comes once per HEMORRHAGE_INTERVAL.
       @Override
       public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-         return duration % Tuning.HEMORRHAGE_INTERVAL == 0;
+         return true;
       }
 
       @Override
       public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity, int amplifier) {
-         entity.hurtServer(level, level.damageSources().magic(), Tuning.HEMORRHAGE_DAMAGE * (amplifier + 1));
+         // Like IFAAR's Hemorrhage: it bleeds 1 HP every second standing still, every half second when moving; natural regeneration does nothing, and healing of 2 HP or
+         // more at once (a potion, a golden apple's Regeneration, any healing item, but not food or natural regen) stops it.
+         double dx = entity.getX() - entity.xo;
+         double dz = entity.getZ() - entity.zo;
+         double speed = Math.sqrt(dx * dx + dz * dz);
+         boolean moving = speed > 0.01 || entity.isSprinting();
+         float health = entity.getHealth();
+         Float before = LAST_HEALTH.put(entity, health);
+         if (entity.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) || (before != null && health - before >= Tuning.HEMORRHAGE_CURE_HEAL)) {
+            entity.removeEffect(ModEffects.HEMORRHAGE);
+            LAST_HEALTH.remove(entity);
+            return false;
+         }
+         if (before != null && health > before) {
+            entity.setHealth(before);
+            health = before;
+            LAST_HEALTH.put(entity, health);
+         }
+         // Blood drips from the body; the faster it moves, the more it drips.
+         float chance = Tuning.HEMORRHAGE_DRIP_IDLE + (float)Math.min(1.0, speed / 0.25) * Tuning.HEMORRHAGE_DRIP_RUN;
+         if (entity.getRandom().nextFloat() < chance) {
+            double w = entity.getBbWidth() * 0.4;
+            level.sendParticles(ModParticles.BLOOD_DRIP, entity.getX(), entity.getY() + entity.getBbHeight() * (0.2 + entity.getRandom().nextDouble() * 0.6), entity.getZ(), 1, w, 0.0, w, 0.0);
+         }
+         if (level.getGameTime() % (moving ? Tuning.HEMORRHAGE_INTERVAL / 2 : Tuning.HEMORRHAGE_INTERVAL) == 0 && !entity.isSleeping()) {
+            entity.hurtServer(level, level.damageSources().magic(), Tuning.HEMORRHAGE_DAMAGE * (amplifier + 1));
+            LAST_HEALTH.put(entity, entity.getHealth());
+         }
          return true;
       }
    }

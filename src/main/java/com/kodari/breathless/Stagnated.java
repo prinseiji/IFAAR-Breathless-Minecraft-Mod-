@@ -162,6 +162,15 @@ public class Stagnated extends Monster {
    private boolean fleeing;
    /** Sword fight: hits since the last heavy swing, ticks left of the heavy swing's wind-up, crit hop cooldown, strafe direction/ticks. */
    private int combo;
+   /** Ticks left of the ordinary sword swing's wind-up (0 = not swinging). */
+   private int lightWind;
+   /** The coming wind-up is the Eli's Sword swing, not the axe heavy. */
+   private boolean relicPlan;
+   private boolean inRelic;
+
+   public boolean isRelicSwing() {
+      return this.inRelic;
+   }
    private int comboWind;
    /** The mace parry: ticks since it started (-1 when not parrying), who swung the mace, and the pause before he speaks again. */
    private int maceParryTicks = -1;
@@ -619,7 +628,7 @@ public class Stagnated extends Monster {
 
    @Override
    protected boolean isImmobile() {
-      return super.isImmobile() || this.spotTicks > 0 || this.emergeTicks > 0 || this.armoringTicks > 0 || this.shieldTicks > 0 || this.unarmTicks > 0 || this.maceParryTicks >= 0 || this.action != 0 || this.windTicks > 0 || this.diving || this.swapTicks > 0 || this.eatTicks > 0 || this.enrageTicks > 0 || this.hardTicks >= 0 || this.comboWind > 0 || this.parryStagger > 0 || this.xbState != XB_NONE || this.tpWind >= 0 || this.exhaustTicks > 0 || this.foodWind >= 0 || this.foodEat > 0 || this.outTicks > 0;
+      return super.isImmobile() || this.spotTicks > 0 || this.emergeTicks > 0 || this.armoringTicks > 0 || this.shieldTicks > 0 || this.unarmTicks > 0 || this.maceParryTicks >= 0 || this.action != 0 || this.windTicks > 0 || this.diving || this.swapTicks > 0 || this.eatTicks > 0 || this.enrageTicks > 0 || this.hardTicks >= 0 || this.comboWind > 0 || this.lightWind > 0 || this.parryStagger > 0 || this.xbState != XB_NONE || this.tpWind >= 0 || this.exhaustTicks > 0 || this.foodWind >= 0 || this.foodEat > 0 || this.outTicks > 0;
    }
 
    @Override
@@ -729,7 +738,9 @@ public class Stagnated extends Monster {
                case 5, 6 -> Tuning.XB_SHOT_TICKS;
                case 7 -> Tuning.BARRAGE_GROUND_LEN;
                case 8 -> Tuning.BARRAGE_AIR_LEN;
-               case 9, 10 -> Tuning.MACE_PARRY_ANIM_TICKS;
+               case 9 -> this.isElijah() ? Tuning.MACE_PARRY_ANIM_TICKS * 2 + Tuning.MACE_PARRY_HOLD_TICKS : Tuning.MACE_PARRY_ANIM_TICKS;
+               case 10 -> Tuning.MACE_PARRY_ANIM_TICKS;
+               case 19 -> Tuning.ELI_RELIC_TOTAL;
                case 12 -> Tuning.HARD_STAB_TICKS;
                case 13 -> Tuning.HARD_ADRENALINE_TICKS;
                case 17 -> 31;
@@ -1024,6 +1035,7 @@ public class Stagnated extends Monster {
 
    /** A phase change or a scene cuts a slam chain short: the chain is cleared whole, so no stray slam without its burnout can follow. */
    private void cancelBurst(ServerLevel level) {
+      this.lightWind = 0;
       if (!this.burstActive && this.burstLeft <= 0) {
          return;
       }
@@ -2850,6 +2862,10 @@ public class Stagnated extends Monster {
          // The enraged axe swing: the 1.1 s clip, the hit lands at about 0.7 s (see RAGE_WIND).
          this.xbKind = 18;
          this.xbClock = 0;
+      } else if (event == 118) {
+         // The ordinary sword swing with its wind-up (EliAnims.ELISWORD).
+         this.xbKind = 19;
+         this.xbClock = 0;
       } else if (event == 116) {
          // The heavy swing: the 1.55 s clip, the hit lands at 0.9 s (see SWEATY_COMBO_WIND).
          this.xbKind = 17;
@@ -4043,6 +4059,25 @@ public class Stagnated extends Monster {
          this.axeCool--;
       }
       // The heavy swing: the tell is a red outline, a ringing hit sound and sparks at his sword, then the swing lands (a bigger knockback).
+      if (this.lightWind > 0) {
+         this.faceTarget();
+         boolean stopped = !sword || target == null || !target.isAlive() || this.swapTicks > 0 || this.diving || this.shieldTicks > 0 || this.maceParryTicks >= 0 || this.comboWind > 0 || this.exhaustTicks > 0 || this.hardTicks >= 0;
+         if (stopped) {
+            this.lightWind = 0;
+            level.broadcastEntityEvent(this, (byte)97);
+         } else if (--this.lightWind == 0) {
+            if (this.distanceTo(target) <= Tuning.SWEATY_COMBO_REACH) {
+               if (this.guardUp) {
+                  this.setGuard(false);
+                  this.guardDown = Tuning.SWEATY_GUARD_DROP_TICKS;
+               }
+               this.combo++;
+               if (this.swordHit(level, target, false)) {
+                  this.rhythmSwung();
+               }
+            }
+         }
+      }
       if (this.comboWind > 0) {
          this.faceTarget();
          if (this.comboWind % 2 == 0) {
@@ -4051,7 +4086,12 @@ public class Stagnated extends Monster {
          if (--this.comboWind == 0) {
             level.broadcastEntityEvent(this, (byte)80);
             this.combo = 0;
-            if (target != null && target.isAlive() && this.distanceTo(target) <= Tuning.SWEATY_COMBO_REACH) {
+            if (this.relicPlan) {
+               this.relicPlan = false;
+               if (target != null && target.isAlive() && this.distanceTo(target) <= Tuning.SWEATY_COMBO_REACH) {
+                  this.relicHit(level, target);
+               }
+            } else if (target != null && target.isAlive() && this.distanceTo(target) <= Tuning.SWEATY_COMBO_REACH) {
                this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                this.swordHit(level, target, true);
                if (target instanceof Player blocker && blocker.isBlocking()) {
@@ -4070,15 +4110,17 @@ public class Stagnated extends Monster {
          }
          return;
       }
-      if (sword && target != null && (this.sweaty && !raging ? this.heavyDue : this.combo >= Tuning.SWEATY_COMBO_HITS) && this.standoff <= 0 && this.distanceTo(target) < 3.0F && (!this.guardUp || this.guardHold <= 0)) {
+      if (sword && target != null && (this.sweaty && !raging ? this.heavyDue : this.combo >= Tuning.SWEATY_COMBO_HITS) && this.standoff <= 0 && this.lightWind <= 0 && this.distanceTo(target) < 3.0F && (!this.guardUp || this.guardHold <= 0)) {
          if (this.guardUp) {
             this.setGuard(false);
          }
-         this.guardDown = (raging ? Tuning.RAGE_WIND : Tuning.SWEATY_COMBO_WIND) + Tuning.SWEATY_GUARD_DROP_TICKS;
-         this.comboWind = raging ? Tuning.RAGE_WIND : Tuning.SWEATY_COMBO_WIND;
+         this.relicPlan = this.sweaty && !raging && this.isEnraged() && this.random.nextFloat() < Tuning.ELI_RELIC_CHANCE;
+         int wind = this.relicPlan ? Tuning.ELI_RELIC_WIND : (raging ? Tuning.RAGE_WIND : Tuning.SWEATY_COMBO_WIND);
+         this.guardDown = wind + Tuning.SWEATY_GUARD_DROP_TICKS;
+         this.comboWind = wind;
          this.getNavigation().stop();
          this.playSound(ModSounds.COMBO_WARNING, 2.5F, 1.0F);
-         level.broadcastEntityEvent(this, (byte)(raging ? 117 : 116));
+         level.broadcastEntityEvent(this, (byte)(this.relicPlan ? 118 : (raging ? 117 : 116)));
          level.broadcastEntityEvent(this, (byte)81);
          return;
       }
@@ -4385,6 +4427,25 @@ public class Stagnated extends Monster {
          player.stopUsingItem();
          level.broadcastEntityEvent(player, (byte)30);
          this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.0F, 1.0F);
+      }
+   }
+
+   /** Eli's Sword, swung down from overhead: a diamond sword's damage, stops neither for a shield nor a sword block, and leaves the victim bleeding until healed. */
+   private void relicHit(ServerLevel level, LivingEntity target) {
+      if (target instanceof Player blocker && blocker.isBlocking()) {
+         blocker.getCooldowns().addCooldown(blocker.getUseItem().copy(), Tuning.ELI_RELIC_SHIELD_TICKS);
+         blocker.stopUsingItem();
+         level.broadcastEntityEvent(blocker, (byte)30);
+         this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.0F, 1.0F);
+      }
+      this.inRelic = true;
+      boolean hurt = target.hurtServer(level, ModDamage.ethanSword(level, this), Tuning.ELI_RELIC_DAMAGE * this.hardMult());
+      this.inRelic = false;
+      this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+      this.playSound(ModSounds.STAGNATED_HIT, 1.2F, 0.8F);
+      if (hurt) {
+         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.HEMORRHAGE, net.minecraft.world.effect.MobEffectInstance.INFINITE_DURATION, 0));
+         this.playSound(SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.8F);
       }
    }
 

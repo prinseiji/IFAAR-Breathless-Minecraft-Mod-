@@ -98,7 +98,7 @@ public final class EliSummon {
       // Parry: blocking with Eli's Sword right as the hit lands (first PARRY_TICKS of the block) cancels it, knocks the attacker back, flashes white and freezes time for half a second.
       ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
          // Only Eli's Sword parries count toward his rage (never against the stun slam).
-         if (entity instanceof net.minecraft.server.level.ServerPlayer blocker && source.getEntity() instanceof Stagnated eli && eli.isSweaty() && !eli.isStunSmash() && !source.is(ModDamage.ELI_BARRAGE) && !source.is(ModDamage.PARRY_REFLECT) && blocker.isBlocking()) {
+         if (entity instanceof net.minecraft.server.level.ServerPlayer blocker && source.getEntity() instanceof Stagnated eli && eli.isSweaty() && !eli.isStunSmash() && !eli.isRelicSwing() && !source.is(ModDamage.ELI_BARRAGE) && !source.is(ModDamage.PARRY_REFLECT) && blocker.isBlocking()) {
             int held = blocker.getTicksUsingItem();
             boolean swordBlock = blocker.getUseItem().is(ModItems.ELI_SWORD) && held <= Tuning.PARRY_TICKS && parryReady(blocker);
             if (swordBlock) {
@@ -106,7 +106,7 @@ public final class EliSummon {
             }
          }
          if (entity instanceof net.minecraft.server.level.ServerPlayer player && player.isBlocking() && player.getUseItem().is(ModItems.ELI_SWORD)
-            && player.getTicksUsingItem() <= Tuning.PARRY_TICKS && parryReady(player) && parryable(source) && !(source.getEntity() instanceof Stagnated st && st.isStunSmash()) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+            && player.getTicksUsingItem() <= Tuning.PARRY_TICKS && parryReady(player) && parryable(source) && !(source.getEntity() instanceof Stagnated st && (st.isStunSmash() || st.isRelicSwing())) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
             && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)) {
             if (source.getEntity() instanceof Stagnated st && st.isSweaty()) {
                Achievements.award(player, "stop_hitting_yourself");

@@ -82,6 +82,7 @@ public class BreathlessClient implements ClientModInitializer {
       ParticleProviderRegistry.getInstance().register(ModParticles.RAGE_RING, RingParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.STUN_MARK, StunMarkParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.BLAST_MARK, StunMarkParticle.Provider::new);
+      ParticleProviderRegistry.getInstance().register(ModParticles.BLOOD_DRIP, BloodDripParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.XB_GLINT, GlintParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.STOCK_STAR, StockStarParticle.Provider::new);
       ParticleProviderRegistry.getInstance().register(ModParticles.BLOOD_WINGS, WingsParticle.Provider::new);

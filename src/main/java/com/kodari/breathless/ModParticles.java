@@ -38,7 +38,11 @@ public final class ModParticles {
    /** The big red danger ring of the Hard blast (a sharper, higher resolution picture than the stun mark, drawn by the same particle class). */
    public static SimpleParticleType BLAST_MARK;
 
+   /** A drop of blood falling from a bleeding (Hemorrhage) mob; three pictures, picked at random. */
+   public static SimpleParticleType BLOOD_DRIP;
+
    public static void register() {
+      BLOOD_DRIP = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("blood_drip"), FabricParticleTypes.simple());
       BLAST_MARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("blast_mark"), FabricParticleTypes.simple());
       EYE_MARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("eye_mark"), FabricParticleTypes.simple());
       ERROR_WINDOW = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Breathless.id("error_window"), FabricParticleTypes.simple());
