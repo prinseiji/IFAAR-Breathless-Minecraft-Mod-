@@ -81,6 +81,10 @@ public final class ModSounds {
    public static SoundEvent STAGNATED_DEATH;
    public static SoundEvent STAGNATED_GROWL;
    public static SoundEvent STAGNATED_HIT;
+   public static SoundEvent ELI_SWORD_BLOCK;
+   public static SoundEvent HEMORRHAGE_INFLICT;
+   public static SoundEvent HEMORRHAGE_HURT;
+   public static SoundEvent HEMORRHAGE_IDLE;
    public static SoundEvent STAGNATED_EMERGE;
    public static SoundEvent BUILDUP;
    public static SoundEvent ETHAN_SPOT;
@@ -194,6 +198,10 @@ public final class ModSounds {
       STAGNATED_DEATH = reg("stagnated_death");
       STAGNATED_GROWL = reg("stagnated_growl");
       STAGNATED_HIT = reg("stagnated_hit");
+      ELI_SWORD_BLOCK = reg("eli_sword_block");
+      HEMORRHAGE_INFLICT = reg("hemorrhage_inflict");
+      HEMORRHAGE_HURT = reg("hemorrhage_hurt");
+      HEMORRHAGE_IDLE = reg("hemorrhage_idle");
       STAGNATED_EMERGE = reg("stagnated_emerge");
       ETHAN_SPOT = reg("ethan_spot");
       ETHAN_WIND = reg("ethan_wind");

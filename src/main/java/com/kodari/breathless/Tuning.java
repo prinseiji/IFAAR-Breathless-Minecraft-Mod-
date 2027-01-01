@@ -374,8 +374,11 @@ public final class Tuning {
    /** Healing this much at once (not natural regeneration) stops the bleeding. */
    public static final float HEMORRHAGE_CURE_HEAL = 2.0F;
    /** Drip chance per tick while bleeding: standing still, plus up to this much more at a full run. */
-   public static final float HEMORRHAGE_DRIP_IDLE = 0.08F;
-   public static final float HEMORRHAGE_DRIP_RUN = 0.6F;
+   public static final float HEMORRHAGE_DRIP_IDLE = 0.18F;
+   /** Drops thrown when the bleeding lands (a splat) and at each bleed tick (a spew, smaller). */
+   public static final int HEMORRHAGE_SPLAT_COUNT = 22;
+   public static final int HEMORRHAGE_SPEW_COUNT = 7;
+   public static final float HEMORRHAGE_DRIP_RUN = 0.75F;
    public static final float HEMORRHAGE_DAMAGE = 1.0F;
    /** Rotting Heart: chance to drop from a Stagnated killed by a player, chance per ancient city chest. */
    public static final float HEART_STAGNATED_DROP = 0.06F;

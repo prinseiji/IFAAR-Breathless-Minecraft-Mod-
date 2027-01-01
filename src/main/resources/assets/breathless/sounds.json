@@ -224,6 +224,41 @@
     ],
     "subtitle": "subtitles.breathless.stagnated_growl"
   },
+  "eli_sword_block": {
+    "sounds": [
+      {
+        "name": "breathless:eli_sword_block",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.breathless.eli_sword_block"
+  },
+  "hemorrhage_inflict": {
+    "sounds": [
+      {
+        "name": "breathless:hemorrhage_inflict",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.breathless.hemorrhage_inflict"
+  },
+  "hemorrhage_hurt": {
+    "sounds": [
+      {
+        "name": "breathless:hemorrhage_hurt",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.breathless.hemorrhage_hurt"
+  },
+  "hemorrhage_idle": {
+    "sounds": [
+      {
+        "name": "breathless:hemorrhage_idle",
+        "stream": false
+      }
+    ]
+  },
   "stagnated_hit": {
     "sounds": [
       {

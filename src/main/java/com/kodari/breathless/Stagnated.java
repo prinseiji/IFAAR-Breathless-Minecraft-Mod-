@@ -1475,7 +1475,7 @@ public class Stagnated extends Monster {
    }
 
    private void hardChat(ServerLevel level, String line) {
-      level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("chat.type.text", this.getDisplayName(), line), false);
+      level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("chat.type.text", this.isElijah() ? Component.literal("Elijah") : this.getDisplayName(), line), false);
    }
 
    /** Starts a scene: he drops whatever he was doing, cannot be hurt or moved, and the clients play the animation (event, 0 = none). */
@@ -4439,13 +4439,16 @@ public class Stagnated extends Monster {
          this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.0F, 1.0F);
       }
       this.inRelic = true;
+      // The ordinary hurt sound is replaced by the bleeding one (played when the effect lands).
+      boolean wasSilent = target.isSilent();
+      target.setSilent(true);
       boolean hurt = target.hurtServer(level, ModDamage.ethanSword(level, this), Tuning.ELI_RELIC_DAMAGE * this.hardMult());
+      target.setSilent(wasSilent);
       this.inRelic = false;
       this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
       this.playSound(ModSounds.STAGNATED_HIT, 1.2F, 0.8F);
       if (hurt) {
-         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.HEMORRHAGE, net.minecraft.world.effect.MobEffectInstance.INFINITE_DURATION, 0));
-         this.playSound(SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.8F);
+         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.HEMORRHAGE, net.minecraft.world.effect.MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
       }
    }
 

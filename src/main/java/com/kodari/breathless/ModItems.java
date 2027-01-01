@@ -152,7 +152,7 @@ public final class ModItems {
          .sword(net.minecraft.world.item.ToolMaterial.DIAMOND, 3.0F, -2.4F).rarity(net.minecraft.world.item.Rarity.EPIC)
          .component(DataComponents.BLOCKS_ATTACKS, new net.minecraft.world.item.component.BlocksAttacks(0.0F, 1.0F,
             java.util.List.of(new net.minecraft.world.item.component.BlocksAttacks.DamageReduction(90.0F, java.util.Optional.empty(), 0.0F, 0.5F)),
-            net.minecraft.world.item.component.BlocksAttacks.ItemDamageFunction.DEFAULT, java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty()))));
+            net.minecraft.world.item.component.BlocksAttacks.ItemDamageFunction.DEFAULT, java.util.Optional.empty(), java.util.Optional.of(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.ELI_SWORD_BLOCK)), java.util.Optional.empty()))));
       AMETHYST_DUST = registerPlain("amethyst_dust");
       CHARCOAL_DUST = registerPlain("charcoal_dust");
 

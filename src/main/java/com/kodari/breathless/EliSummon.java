@@ -89,7 +89,7 @@ public final class EliSummon {
       // Eli's Sword: bleeding on a clean hit.
       ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
          if (!blocked && source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker && attacker.getMainHandItem().is(ModItems.ELI_SWORD)) {
-            entity.addEffect(new MobEffectInstance(ModEffects.HEMORRHAGE, Tuning.HEMORRHAGE_TICKS, 0));
+            entity.addEffect(new MobEffectInstance(ModEffects.HEMORRHAGE, Tuning.HEMORRHAGE_TICKS, 0, false, false, true));
             if (attacker instanceof net.minecraft.server.level.ServerPlayer bleeder) {
                Achievements.award(bleeder, "bled_dry");
             }

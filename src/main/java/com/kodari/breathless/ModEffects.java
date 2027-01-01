@@ -41,6 +41,17 @@ public final class ModEffects {
    /** Bleeding from Eli's Sword: a little damage now and then that ignores armor. */
    private static final java.util.Map<net.minecraft.world.entity.LivingEntity, Float> LAST_HEALTH = new java.util.WeakHashMap<>();
 
+   /** Blood flung out of the body: count drops thrown outward at a speed between lo and hi. */
+   private static void spray(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity, int count, float lo, float hi) {
+      net.minecraft.util.RandomSource r = entity.getRandom();
+      for (int i = 0; i < count; i++) {
+         double a = r.nextDouble() * Math.PI * 2.0;
+         double sp = lo + r.nextFloat() * (hi - lo);
+         double y = entity.getY() + entity.getBbHeight() * (0.35 + r.nextDouble() * 0.5);
+         level.sendParticles(ModParticles.BLOOD_DRIP, entity.getX(), y, entity.getZ(), 0, Math.cos(a) * sp, 0.05 + r.nextDouble() * sp, Math.sin(a) * sp, 1.0);
+      }
+   }
+
    private static final class Bleed extends MobEffect {
       Bleed() {
          super(MobEffectCategory.HARMFUL, 0x8E0F18);
@@ -62,6 +73,11 @@ public final class ModEffects {
          boolean moving = speed > 0.01 || entity.isSprinting();
          float health = entity.getHealth();
          Float before = LAST_HEALTH.put(entity, health);
+         if (before == null) {
+            // Just inflicted: a splat of blood and the infliction sound.
+            entity.playSound(ModSounds.HEMORRHAGE_INFLICT, 1.0F, 1.0F);
+            spray(level, entity, Tuning.HEMORRHAGE_SPLAT_COUNT, 0.16F, 0.26F);
+         }
          if (entity.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) || (before != null && health - before >= Tuning.HEMORRHAGE_CURE_HEAL)) {
             entity.removeEffect(ModEffects.HEMORRHAGE);
             LAST_HEALTH.remove(entity);
@@ -78,8 +94,18 @@ public final class ModEffects {
             double w = entity.getBbWidth() * 0.4;
             level.sendParticles(ModParticles.BLOOD_DRIP, entity.getX(), entity.getY() + entity.getBbHeight() * (0.2 + entity.getRandom().nextDouble() * 0.6), entity.getZ(), 1, w, 0.0, w, 0.0);
          }
+         // The quiet bleeding sound under it all (it is 25 s long, so it comes round again just as it ends).
+         if ((level.getGameTime() + entity.getId()) % 506 == 0) {
+            entity.playSound(ModSounds.HEMORRHAGE_IDLE, 0.35F, 1.0F);
+         }
          if (level.getGameTime() % (moving ? Tuning.HEMORRHAGE_INTERVAL / 2 : Tuning.HEMORRHAGE_INTERVAL) == 0 && !entity.isSleeping()) {
+            // The hurt sound is swapped for the bleeding one, and the wound spews.
+            boolean wasSilent = entity.isSilent();
+            entity.setSilent(true);
             entity.hurtServer(level, level.damageSources().magic(), Tuning.HEMORRHAGE_DAMAGE * (amplifier + 1));
+            entity.setSilent(wasSilent);
+            entity.playSound(ModSounds.HEMORRHAGE_HURT, 1.0F, 0.95F + entity.getRandom().nextFloat() * 0.1F);
+            spray(level, entity, Tuning.HEMORRHAGE_SPEW_COUNT, 0.05F, 0.13F);
             LAST_HEALTH.put(entity, entity.getHealth());
          }
          return true;

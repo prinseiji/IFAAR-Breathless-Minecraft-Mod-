@@ -21,7 +21,7 @@ final class BloodDripParticle extends SingleQuadParticle {
       this.xd = (this.random.nextDouble() - 0.5D) * 0.02D;
       this.yd = 0.0D;
       this.zd = (this.random.nextDouble() - 0.5D) * 0.02D;
-      this.startSize = 0.05F + this.random.nextFloat() * 0.04F;
+      this.startSize = 0.09F + this.random.nextFloat() * 0.06F;
       this.quadSize = this.startSize;
       this.lifetime = 24 + this.random.nextInt(14);
    }
@@ -52,7 +52,13 @@ final class BloodDripParticle extends SingleQuadParticle {
 
       @Override
       public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xd, double yd, double zd, RandomSource random) {
-         return new BloodDripParticle(level, x, y, z, this.sprites.get(random));
+         BloodDripParticle p = new BloodDripParticle(level, x, y, z, this.sprites.get(random));
+         if (xd != 0.0D || yd != 0.0D || zd != 0.0D) {
+            p.xd = xd;
+            p.yd = yd;
+            p.zd = zd;
+         }
+         return p;
       }
    }
 }
